@@ -78,11 +78,11 @@ campus -> the limitations of formalism, open exploratory activities, campus befo
 <vsn id="root_version_7" nl="Motivation" aka="Leafy Campus Club" path="Web Journal of Reactive Systems Engineering">
 	<major id="About" nl="About" lbl="About">
 		<minor id="about" lbl="ABOUT HOME" nl="about" type="liv" >
-			<action type="ess" lbl="Subject-Matter" id="about_step_by_step" nl="">
-				<article type="ess" id="Subject-Matter" nl=""></article>
+			<action type="ess" lbl="Our Domain" id="about_step_by_step" nl="">
+				<article type="ess" id="Problem Statement" nl=""></article>
 			</action>
-			<action type="ess" lbl="Method" id="method" nl="">
-				<article type="ess" id="Method" nl=""></article>
+			<action type="ess" lbl="Solution" id="method" nl="">
+				<article type="ess" id="In Principle Solution" nl=""></article>
 			</action>
 			<action type="ess" lbl="Who-we-are" id="who-we-are" nl="">
 				<article type="ess" id="Who-are-we" nl=""></article>
