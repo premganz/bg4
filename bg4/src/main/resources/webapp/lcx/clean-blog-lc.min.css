@@ -112,7 +112,7 @@ hr.small {
 .blackbody_action{
 	color: #404040;
 	background-color:black;
-	background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Ulu%E1%B9%9Fu_%28Ayers_Rock%29%2C_Sunset.jpg/1024px-Ulu%E1%B9%9Fu_%28Ayers_Rock%29%2C_Sunset.jpg');
+	background-image:url('https://upload.wikimedia.org/wikipedia/commons/a/a8/ULURU.jpg');
 	background-size:cover;	
 	
 }
@@ -120,7 +120,8 @@ hr.small {
 .blackbody_article{
 	color: #404040;
 	background-color:black;
-	background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Skyline_de_Chicago_desde_el_centro%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_06.jpg/1024px-Skyline_de_Chicago_desde_el_centro%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_06.jpg');
+	/* background-image:url('https://upload.wikimedia.org/wikipedia/commons/1/1c/Skyline_de_Chicago_desde_el_centro%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_09.jpg'); */
+	background-image:url('https://upload.wikimedia.org/wikipedia/commons/f/fb/Mumbai%2C_India%2C_Bombay%2C_Mumbai_skyline_at_sunset.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original');
 	background-size:contain;	
 	
 }
@@ -220,7 +221,7 @@ hr.small {
 .intro-header .site-heading, .intro-header .page-heading {
 	text-align: center;
 	/*text-shadow: 1px 1px orange;*/
-	color:orange;
+	color:white;
 		
 }
 

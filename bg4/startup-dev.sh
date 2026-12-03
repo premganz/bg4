@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+DEBUG=false
+if [[ "${1:-}" == "-d" ]]; then
+  DEBUG=true
+elif [[ $# -gt 0 ]]; then
+  echo "Usage: $0 [-d]" >&2
+  exit 2
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+APP_PID=
+DEBUG_PORT="${BG4_DEBUG_PORT:-5005}"
+JAVA_DEBUG_ARGS=()
+
+stop_app() {
+  if [[ -n "$APP_PID" ]] && kill -0 "$APP_PID" 2>/dev/null; then
+    kill "$APP_PID"
+    wait "$APP_PID" 2>/dev/null || true
+  fi
+  APP_PID=
+}
+
+start_app() {
+  java \
+    "${JAVA_DEBUG_ARGS[@]}" \
+    -Dbg4.dev=true \
+    -Dbg4.webapp.resourceBase="$SCRIPT_DIR/src/main/resources/webapp" \
+    -Duser.dir="$SCRIPT_DIR" \
+    --add-opens java.base/java.lang=ALL-UNNAMED \
+    -cp 'target/classes:src/main/resources:target/lib/*' \
+    org.spo.ifs.template.Main &
+  APP_PID=$!
+}
+
+publish_web_ports() {
+  [[ -n "${CODESPACE_NAME:-}" ]] || return 0
+
+  for _ in {1..20}; do
+    if (exec 3<>/dev/tcp/127.0.0.1/8089) 2>/dev/null \
+        && (exec 3<>/dev/tcp/127.0.0.1/8090) 2>/dev/null; then
+      if gh codespace ports visibility 8089:public 8090:public \
+          -c "$CODESPACE_NAME" >/dev/null; then
+        echo "Ports 8089 and 8090 are public."
+      else
+        echo "Warning: could not make ports 8089 and 8090 public." >&2
+      fi
+      return
+    fi
+    sleep 1
+  done
+
+  echo "Warning: application ports did not become ready; port visibility was not changed." >&2
+}
+
+cleanup() {
+  stop_app
+}
+trap cleanup EXIT INT TERM
+
+if [[ ! -d target/classes || ! -d target/lib ]]; then
+  echo "No build output found. Run ./startup-java.sh once before development mode." >&2
+  exit 1
+fi
+
+if "$DEBUG"; then
+  JAVA_DEBUG_ARGS+=("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:${DEBUG_PORT}")
+  echo "Debugger listening on localhost:$DEBUG_PORT"
+fi
+start_app
+publish_web_ports
+
+echo "Development mode is running on ports 8089 and 8090."
+echo "Web resources reload on refresh; Java, Groovy, and POM changes rebuild and restart."
+
+exec 3< <(
+  inotifywait -m -q -r \
+    -e close_write,create,delete,move \
+    src/main/java src/main/groovy pom.xml
+)
+
+while read -r _ _ _ <&3; do
+  while read -r -t 0.2 _ _ _ <&3; do
+    :
+  done
+
+  echo "Backend change detected; rebuilding..."
+  stop_app
+  if mvn package -DskipTests; then
+    start_app
+    if "$DEBUG"; then
+      echo "Application restarted; reattach the VS Code debugger if needed."
+    fi
+  else
+    echo "Build failed; fix the error and save again to retry." >&2
+    exit 1
+  fi
+done

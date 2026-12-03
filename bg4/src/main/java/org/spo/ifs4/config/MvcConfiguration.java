@@ -72,7 +72,7 @@ public class MvcConfiguration extends WebMvcConfigurerAdapter {
         resolver.setPrefix("/WEB-INF/");
         resolver.setSuffix(".html");
         resolver.setTemplateMode("HTML5");
-        resolver.setCacheable(true);
+        resolver.setCacheable(!Boolean.getBoolean("bg4.dev"));
         return resolver;
     }
 

@@ -1,0 +1,18 @@
+{
+  "remote.portsAttributes": {
+    "5005": {
+      "label": "bg4 debugger",
+      "onAutoForward": "ignore"
+    },
+    "8089": {
+      "label": "bg4 service 3",
+      "onAutoForward": "silent",
+      "protocol": "http"
+    },
+    "8090": {
+      "label": "bg4 service 4",
+      "onAutoForward": "silent",
+      "protocol": "http"
+    }
+  }
+}

@@ -104,8 +104,9 @@ public class MenuFactory {
 	
 	public  Menu homePageMenu() throws Exception{
 		Menu menu = new Menu();
-		menu.setNl("Home");
+		menu.setNl("Home1");
 		menu.setLbl("Home");
+		menu.setId("/content/pages/home");
 		menu.setClickable(false);
 		menu.setLevelCd("home");
 		List<Menu> menuList = getSubMenuList("//major");
@@ -139,8 +140,9 @@ public class MenuFactory {
 	
 	public  Menu subPageMenu(String majorId) throws Exception{
 		Menu menu = new Menu();
-		menu.setNl("Home");
+		menu.setNl("Home1");
 		menu.setLbl("Home");
+		menu.setId("/content/pages/home");
 		menu.setClickable(false);
 		menu.setLevelCd("nonClickable");
 		List<Menu> menuList = getSubMenuList("//major/minor[@id=\""+majorId+"\"]/../minor");

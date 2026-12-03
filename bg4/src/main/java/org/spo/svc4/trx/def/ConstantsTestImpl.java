@@ -8,8 +8,8 @@ public class ConstantsTestImpl implements Constants2 {
 
 	public String getRepoPath() {
 		if(!System.getProperty("os.name").startsWith("Windows")){
-			AppConstants.cmsDir= System.getenv("cmsdir2");
-			//"/home/ubuntu/data-cms/cms1"
+			AppConstants.cmsDir= System.getProperty("user.dir")
+					+ "/src/main/resources/data-cms/cms2";
 		}else{
 			String homePath = System.getenv("HOMEPATH");
 			AppConstants.cmsDir= "c:"+homePath

@@ -29,6 +29,9 @@ package org.spo.ifs3.config;
 import java.io.IOException;
 
 import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.ForwardedRequestCustomizer;
+import org.eclipse.jetty.server.HttpConfiguration;
+import org.eclipse.jetty.server.HttpConnectionFactory;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ContextHandler;
 import org.eclipse.jetty.server.handler.ResourceHandler;
@@ -93,7 +96,10 @@ public class JettyConfiguration {
 
         WebAppContext ctx = new WebAppContext();
         ctx.setContextPath("/");
-        ctx.setWar(new ClassPathResource("webapp").getURI().toString());
+        String webappResourceBase = System.getProperty("bg4.webapp.resourceBase");
+        ctx.setWar(webappResourceBase == null
+                ? new ClassPathResource("webapp").getURI().toString()
+                : webappResourceBase);
 
         /* Disable directory listings if no index.html is found. */
         ctx.setInitParameter("org.eclipse.jetty.servlet.Default.dirAllowed",
@@ -128,8 +134,11 @@ public class JettyConfiguration {
         /* Create the server. */
         Server server = new Server();
 
-        /* Create a basic connector. */
-        ServerConnector  httpConnector = new ServerConnector(server);
+        /* Allow redirects to retain the public proxy scheme and host. */
+        HttpConfiguration httpConfiguration = new HttpConfiguration();
+        httpConfiguration.addCustomizer(new ForwardedRequestCustomizer());
+        ServerConnector httpConnector = new ServerConnector(
+                server, new HttpConnectionFactory(httpConfiguration));
      
     //    ServerConnector  ajpConnector = new org.eclipse.jetty.ajp.Ajp13SocketConnector();
         httpConnector.setPort(constants.getPortNumber());
