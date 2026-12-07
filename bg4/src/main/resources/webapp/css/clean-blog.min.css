@@ -137,6 +137,7 @@ hr.small {
 	background-color: gray;
 	background: no-repeat center center;
 	background-attachment: scroll;
+	background-size: cover;
 	-webkit-background-size: cover;
 	-moz-background-size: cover;	
 	-o-background-size: cover;
@@ -221,7 +222,8 @@ hr.small {
 }
 
 .post-preview>a {
-	color: #404040
+	color: forestgreen;
+	font-size: x-large
 }
 
 .post-preview>a:hover, .post-preview>a:focus {
@@ -334,9 +336,9 @@ footer .copyright {
 	transition: top .3s ease, opacity .3s ease
 }
 
-.floating-label-form-group::not (:first-child ){
+.floating-label-form-group:not(:first-child) {
 	padding-left: 14px;
-	border-left: 1px solid #eee
+	border-left: 1px solid #eee;
 }
 
 .floating-label-form-group-with-value label {
@@ -442,5 +444,5 @@ img::-moz-selection {
 }
 
 body {
-	webkit-tap-highlight-color: #0085a1
+	-webkit-tap-highlight-color: #0085a1
 }

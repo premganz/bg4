@@ -28,6 +28,13 @@ public class ConstantsTestImpl implements Constants {
 		
 	}
 
+	public String getFallbackRedirectUrl() {
+		String redirectUrl = System.getProperty("bg4.fallbackRedirectUrl",
+				System.getenv("BG4_FALLBACK_REDIRECT_URL"));
+		return redirectUrl == null || redirectUrl.trim().isEmpty()
+				? "/error.html" : redirectUrl.trim();
+	}
+
 	public int getPortNumber() {
 		if(!System.getProperty("os.name").startsWith("Windows")){
 			return 8089;

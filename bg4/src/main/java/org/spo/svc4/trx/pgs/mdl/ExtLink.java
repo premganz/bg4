@@ -3,6 +3,9 @@ package org.spo.svc4.trx.pgs.mdl;
 
 
 import java.util.Locale;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
@@ -27,6 +30,19 @@ public class ExtLink {
 	}
 	public void setDate(String date) {
 		this.date = date;
+	}
+	public String getDisplayDate() {
+		if (date == null || date.trim().isEmpty()) {
+			return "";
+		}
+		for (String pattern : new String[] {"yyyy-MM-dd", "yyyyMMdd"}) {
+			try {
+				Date parsed = new SimpleDateFormat(pattern).parse(date);
+				return new SimpleDateFormat("dd MMM yyyy").format(parsed);
+			} catch (ParseException ignored) {
+			}
+		}
+		return date;
 	}
 	public String getDateString() {
 		String format1 = "yyyy-MMM-dd";

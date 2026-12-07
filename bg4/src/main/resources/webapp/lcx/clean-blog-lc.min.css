@@ -284,7 +284,8 @@ hr.small {
 }
 
 .post-preview>a {
-	color: #404040
+	color: forestgreen;
+	font-size:x-large;
 }
 
 .post-preview>a:hover, .post-preview>a:focus {

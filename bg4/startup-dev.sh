@@ -37,6 +37,25 @@ start_app() {
   APP_PID=$!
 }
 
+wait_for_app() {
+  for _ in {1..40}; do
+    if ! kill -0 "$APP_PID" 2>/dev/null; then
+      wait "$APP_PID" 2>/dev/null || true
+      echo "Application exited during startup." >&2
+      return 1
+    fi
+
+    if (exec 3<>/dev/tcp/127.0.0.1/8089) 2>/dev/null \
+        && (exec 3<>/dev/tcp/127.0.0.1/8090) 2>/dev/null; then
+      return 0
+    fi
+    sleep 0.5
+  done
+
+  echo "Application did not open ports 8089 and 8090." >&2
+  return 1
+}
+
 publish_web_ports() {
   [[ -n "${CODESPACE_NAME:-}" ]] || return 0
 
@@ -62,8 +81,9 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-if [[ ! -d target/classes || ! -d target/lib ]]; then
-  echo "No build output found. Run ./startup-java.sh once before development mode." >&2
+echo "Building application..."
+if ! mvn package -DskipTests; then
+  echo "Build failed; application was not started." >&2
   exit 1
 fi
 
@@ -72,6 +92,9 @@ if "$DEBUG"; then
   echo "Debugger listening on localhost:$DEBUG_PORT"
 fi
 start_app
+if ! wait_for_app; then
+  exit 1
+fi
 publish_web_ports
 
 echo "Development mode is running on ports 8089 and 8090."
@@ -92,6 +115,9 @@ while read -r _ _ _ <&3; do
   stop_app
   if mvn package -DskipTests; then
     start_app
+    if ! wait_for_app; then
+      exit 1
+    fi
     if "$DEBUG"; then
       echo "Application restarted; reattach the VS Code debugger if needed."
     fi

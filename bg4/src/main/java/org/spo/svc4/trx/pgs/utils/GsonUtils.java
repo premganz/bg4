@@ -9,7 +9,7 @@ public class GsonUtils {
 	
 	public static Gson getGson() {
 		
-		Gson gson = new GsonBuilder().setDateFormat("yyyymmdd").create();
+		Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
 		return gson;
 	}
 	

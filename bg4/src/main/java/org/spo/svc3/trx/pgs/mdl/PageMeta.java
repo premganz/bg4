@@ -6,6 +6,8 @@ import java.util.List;
 
 public class PageMeta {
 	private List<String> photoStrip;
+	private int photoStripLeadingLines;
+	private int photoStripSaturation = 100;
 	private List<NewsItem> newsItems;
 
 	private List<ExtLink> linkedItems=new ArrayList<ExtLink>();
@@ -48,8 +50,30 @@ public class PageMeta {
 		this.photoStrip = photoStrip;
 	}
 
+	public int getPhotoStripLeadingLines() {
+		return photoStripLeadingLines;
+	}
 
+	public void setPhotoStripLeadingLines(int photoStripLeadingLines) {
+		this.photoStripLeadingLines = photoStripLeadingLines < 0
+				? 0 : photoStripLeadingLines;
+	}
 
+	public String getPhotoStripLeadingSpace() {
+		return (photoStripLeadingLines * 1.5)+"em";
+	}
+
+	public int getPhotoStripSaturation() {
+		return photoStripSaturation <= 0 ? 100 : Math.min(200, photoStripSaturation);
+	}
+
+	public void setPhotoStripSaturation(int photoStripSaturation) {
+		this.photoStripSaturation = Math.max(1, Math.min(200, photoStripSaturation));
+	}
+
+	public String getPhotoStripFilter() {
+		return "saturate("+(getPhotoStripSaturation()/100.0)+")";
+	}
 
 }
 class NewsItem{

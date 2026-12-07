@@ -1,8 +1,8 @@
 package org.spo.svc3.trx.pgs.mdl;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 public class ExtLink {
 
@@ -11,16 +11,31 @@ public class ExtLink {
 	private String label;
 	private boolean showIc;
 	private String description;
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyyMMdd")
-	private Date date;
+	private String date;
 	
 	
 	
-	public Date getDate() {
+	public String getDate() {
 		return date;
 	}
-	public void setDate(Date date) {
+	public void setDate(String date) {
 		this.date = date;
+	}
+	public void setDate(Date date) {
+		this.date = date == null ? null : new SimpleDateFormat("yyyy-MM-dd").format(date);
+	}
+	public String getDisplayDate() {
+		if (date == null || date.trim().isEmpty()) {
+			return "";
+		}
+		for (String pattern : new String[] {"yyyy-MM-dd", "yyyyMMdd"}) {
+			try {
+				Date parsed = new SimpleDateFormat(pattern).parse(date);
+				return new SimpleDateFormat("dd MMM yyyy").format(parsed);
+			} catch (ParseException ignored) {
+			}
+		}
+		return date;
 	}
 	public String getDescription() {
 		return description;

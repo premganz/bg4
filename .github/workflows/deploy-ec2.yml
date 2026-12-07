@@ -3,8 +3,7 @@ name: Trigger EC2 deployment
 on:
   push:
     branches:
-      - main
-      - master
+      - robot
     paths-ignore:
       - bg4/deploy.flag
   workflow_dispatch:
@@ -43,6 +42,7 @@ jobs:
       - name: Update deployment flag
         env:
           DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
+          DEPLOY_POLL_INTERVAL: ${{ vars.DEPLOY_POLL_INTERVAL || '600' }}
         run: |
           set -euo pipefail
 
@@ -50,6 +50,16 @@ jobs:
             echo "Missing GitHub Actions secret DEPLOY_SECRET" >&2
             exit 1
           }
+          case "$DEPLOY_POLL_INTERVAL" in
+            ""|*[!0-9]*)
+              echo "DEPLOY_POLL_INTERVAL must be a whole number" >&2
+              exit 1
+              ;;
+          esac
+          if (( DEPLOY_POLL_INTERVAL < 60 )); then
+            echo "DEPLOY_POLL_INTERVAL must be at least 60 seconds" >&2
+            exit 1
+          fi
 
           deploy_hour="$(TZ=Asia/Calcutta date +%Y%m%d%H)"
           deploy_hash="$(
@@ -58,7 +68,10 @@ jobs:
               | cut -c1-20
           )"
 
-          printf '%s\n' "$deploy_hash" > bg4/deploy.flag
+          {
+            printf 'DEPLOY_HASH=%s\n' "$deploy_hash"
+            printf 'POLL_INTERVAL=%s\n' "$DEPLOY_POLL_INTERVAL"
+          } > bg4/deploy.flag
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

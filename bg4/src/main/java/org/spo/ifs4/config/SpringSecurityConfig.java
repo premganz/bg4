@@ -16,7 +16,7 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
             throws Exception {
         auth
                 .inMemoryAuthentication()
-                    .withUser("azetec").password("indian").roles("ADMIN")
+                    .withUser("d").password("d").roles("ADMIN")
                         .and()
                     .withUser("a").password("a").roles("USER");
 

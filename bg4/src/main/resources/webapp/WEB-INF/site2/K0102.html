@@ -38,6 +38,7 @@
 <!-- Custom Theme JavaScript -->
 <script src="../../js/clean-blog.min.js"></script>
 <script src="../../../js/cms.js" referrerpolicy="origin"></script>
+<script src="../../../js/sidebar-current.js" referrerpolicy="origin"></script>
 </head>
 
 <body>
@@ -122,9 +123,9 @@
 						
 
 					</div>
-					<div style="padding-left: 10px;opacity:95%; padding-top: 100px">
+					<div class="photo-strip" th:style="'margin-top:'+${hom.pageMeta.photoStripLeadingSpace}">
 					<div th:each="link : ${hom.pageMeta.photoStrip}">
-						<img th:src="${link}" width="252" height="300" style="text-indent: -24px;"  ></img>
+						<img th:src="${link}" alt="" th:style="'filter:'+${hom.pageMeta.photoStripFilter}+';'"></img>
 					</div>
 					</div>
 					
@@ -148,11 +149,13 @@
 						<div class="row1" th:each="link : ${hom.pageMeta.linkedItems}">
 							<div class="post-preview">
 							<h3  >
-								<a style="color:#0085a1;text-decoration: underline;" th:href="${link.href}" class="post-title" th:text="${link.description}">
+								<a style="color:#0085a1;text-decoration: underline;" th:href="${link.href}" class="post-title"
+									th:text="${#strings.isEmpty(link.label) ? link.description : link.label}">
 								</a>
 							</h3>
-							<h4 class="post-subtitle" th:text="${link.metaInfo}">
+							<h4 class="post-subtitle" th:text="${link.description}">
 							</h4>	
+							<div th:text="${link.metaInfo}"></div>
 								<p class="post-meta">
 								<h5>
 									Posted by <a th:href="${link.href}">Admin1</a>

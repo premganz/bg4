@@ -14,10 +14,9 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
     @Autowired
     public void configureGlobal(AuthenticationManagerBuilder auth)
             throws Exception {
-
         auth
                 .inMemoryAuthentication()
-                    .withUser("azetec").password("indian").roles("ADMIN")
+                    .withUser("c").password("c").roles("ADMIN")
                         .and()
                     .withUser("user").password("a").roles("USER");
 

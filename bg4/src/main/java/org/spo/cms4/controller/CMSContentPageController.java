@@ -2,9 +2,17 @@ package org.spo.cms4.controller;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +31,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 
 @Controller
@@ -42,14 +52,100 @@ public class CMSContentPageController {
 	private SocketConnector connector=new SocketConnector();
 
 	@RequestMapping(value = "admin/entry", method = RequestMethod.GET)
-	public String home(Locale locale, Model model) {
+	public String home(Locale locale, Model model, HttpSession session) {
+		session.setMaxInactiveInterval(8 * 60 * 60);
 		PostContent content1 = new PostContent();
 		content1.setHtmlContent("hello");
+		content1.setMeta("{\n"
+				+ "  \"photoStripLeadingLines\": 0,\n"
+				+ "  \"photoStripSaturation\": 100,\n"
+				+ "  \"photoStrip\": [],\n"
+				+ "  \"linkedItems\": [],\n"
+				+ "  \"newsItems\": []\n"
+				+ "}");
 		model.addAttribute("content", content1);
 		List<String> list = svc.readFileCatalog("content",null, null,null);
 		Collections.sort(list);		 
 		model.addAttribute("files1",list);
 		return "cms2/x_content";
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "admin/internalLinks", method = RequestMethod.GET)
+	public List<Map<String, String>> internalLinks() throws Exception {
+		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
+		factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+		factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+		org.w3c.dom.Document document = factory.newDocumentBuilder().parse(
+				constants.getRepoPath()+"/content/meta/meta-schema/Schema_cms.xml");
+
+		List<Map<String, String>> links = new ArrayList<Map<String, String>>();
+		NodeList majors = document.getElementsByTagName("major");
+		for (int majorIndex = 0; majorIndex < majors.getLength(); majorIndex++) {
+			Element major = (Element) majors.item(majorIndex);
+			NodeList minors = major.getElementsByTagName("minor");
+			for (int minorIndex = 0; minorIndex < minors.getLength(); minorIndex++) {
+				Element minor = (Element) minors.item(minorIndex);
+				addInternalLink(links, major, minor, "minor", "landing");
+
+				NodeList actions = minor.getElementsByTagName("action");
+				for (int actionIndex = 0; actionIndex < actions.getLength(); actionIndex++) {
+					Element action = (Element) actions.item(actionIndex);
+					addInternalLink(links, major, action, "action", "topic");
+
+					NodeList articles = action.getElementsByTagName("article");
+					for (int articleIndex = 0; articleIndex < articles.getLength(); articleIndex++) {
+						addInternalLink(links, major, (Element) articles.item(articleIndex),
+								"article", "article");
+					}
+				}
+			}
+		}
+		return links;
+	}
+
+	private void addInternalLink(List<Map<String, String>> links, Element major,
+			Element item, String kind, String event) {
+		String id = item.getAttribute("id");
+		String label = item.hasAttribute("lbl") ? item.getAttribute("lbl") : id;
+		if (label == null || label.trim().isEmpty()) {
+			label = id;
+		}
+
+		Map<String, String> link = new LinkedHashMap<String, String>();
+		link.put("href", "/content/K01/"+encodePathSegment(id)+"?event=EV_"+event);
+		link.put("label", internalLinkLabel(major, item, label));
+		link.put("kind", kind);
+		links.add(link);
+	}
+
+	private String internalLinkLabel(Element major, Element item, String itemLabel) {
+		String label = itemLabel;
+		org.w3c.dom.Node parent = item.getParentNode();
+		while (parent != null && parent != major) {
+			if (parent instanceof Element) {
+				Element parentElement = (Element) parent;
+				if ("minor".equals(parentElement.getTagName())
+						|| "action".equals(parentElement.getTagName())) {
+					String parentLabel = parentElement.hasAttribute("lbl")
+							? parentElement.getAttribute("lbl") : parentElement.getAttribute("id");
+					if (parentLabel != null && !parentLabel.trim().isEmpty()) {
+						label = parentLabel+" / "+label;
+					}
+				}
+			}
+			parent = parent.getParentNode();
+		}
+		return major.getAttribute("lbl")+" / "+label;
+	}
+
+	private String encodePathSegment(String value) {
+		try {
+			return URLEncoder.encode(value, "UTF-8").replace("+", "%20");
+		} catch (UnsupportedEncodingException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 	
 	//LISTS 
@@ -203,6 +299,17 @@ public class CMSContentPageController {
 
 		// model.clear();
 		return "redirect:entry";
+	}
+
+	@ResponseBody
+	@RequestMapping(value="admin/contentTempSubmit", method = RequestMethod.POST)
+	public String processContentTemporary(
+			final PostContent content, final BindingResult bindingResult) throws Exception {
+		if (bindingResult.hasErrors()) {
+			throw new IllegalArgumentException(bindingResult.getAllErrors().toString());
+		}
+		svc.writeTemporaryPage(getPath(content), content.getHtmlContent(), content.getMeta());
+		return "Temporary save completed.";
 	}
 
 	@RequestMapping(value="admin/submitContentTemplate")

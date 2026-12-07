@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+forbidden_fragments=(
+  '\.app\.github\.dev'
+  'preview\.app\.github\.dev'
+  'legendary-halibut-'
+  '8089\.app\.github'
+)
+
+staged_additions="$(
+  git diff --cached --no-color --unified=0 -- \
+    ':(glob)**/src/**' \
+    ':(glob)**/*.properties' \
+    ':(glob)**/*.yml' \
+    ':(glob)**/*.yaml' \
+    ':(glob)**/*.json' \
+    | grep '^+' \
+    | grep -v '^+++' \
+    || true
+)"
+
+for forbidden_fragment in "${forbidden_fragments[@]}"; do
+  if printf '%s\n' "$staged_additions" | grep -E "$forbidden_fragment" >/dev/null; then
+    echo "Commit blocked: a local Codespaces URL fragment was added under source/config files." >&2
+    echo "Keep environment-specific URLs in an ignored local file." >&2
+    exit 1
+  fi
+done

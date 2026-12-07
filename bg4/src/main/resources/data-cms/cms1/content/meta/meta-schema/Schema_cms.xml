@@ -79,7 +79,7 @@ campus -> the limitations of formalism, open exploratory activities, campus befo
 	<major id="About" nl="About" lbl="About">
 		<minor id="about" lbl="ABOUT HOME" nl="about" type="liv" >
 			<action type="ess" lbl="Our Domain" id="about_step_by_step" nl="">
-				<article type="ess" id="Problem Statement" nl=""></article>
+				<article type="ess" id="Problem_Statement" nl=""></article>
 			</action>
 			<action type="ess" lbl="Solution" id="method" nl="">
 				<article type="ess" id="In Principle Solution" nl=""></article>

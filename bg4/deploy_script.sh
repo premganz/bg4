@@ -1,32 +1,42 @@
 #!/bin/bash
-rm -rf date.txt
-datenow=`TZ="Asia/Calcutta" date +%Y%m%d%H`
-#echo $secret$datenow
-hash=`echo -n $secret$datenow | sha256sum | cut -c1-20
-#echo $secret$datenow`
-export cmsdir=/home/ubuntu/leafycampus/data-cms
-echo $hash
-magic=7
-echo $1
-echo $magic
-curl https://github.com/premganz/bg4/blob/master/bg4/deploy.flag | grep $hash
-if [ $? == 0 ]|| [ $1 == $magic ]
-then
-        #read -n1 -r -p "Press any key to continue.." key
-        killall java
-        echo 'found flag'
-        cd /home/ubuntu/leafycampus
-        rm -rf master.zip
-        rm -rf bg4-master
-        wget  https://github.com/premganz/bg4/archive/refs/heads/master.zip
-        unzip master.zip
-        curl -i https://api.github.com/repos/premganz/bg4/commits/master > /home/ubuntu/leafycampus/bg4-master/bg4/src/main/resources/webapp/static.txt
-        cd bg4-master/bg4
-        mvn clean install -P fatjar
-        zip -r /home/ubuntu/data-backup/$datenow.zip  $cmsdir
-        cp /home/ubuntu/leafycampus/bg4-master/bg4/src/main/resources/Schema_resource.xml $cmsdir/content/meta/meta-schema/Schema_cms.xml
-        sleep 10
-        java -cp /home/ubuntu/leafycampus/bg4-master/bg4/target/bg4-b1.6.2.jar:/home/ubuntu/leafycampus/bg4-master/bg4/src/main/resources/*:/home/ubuntu/leafycampus/bg4-master/bg4/target/lib/* org.spo.svc3.trx.pgs.utils.CmsUtils
-        java -cp /home/ubuntu/leafycampus/bg4-master/bg4/target/bg4-b1.6.2.jar:/home/ubuntu/leafycampus/bg4-master/bg4/src/main/resources/*:/home/ubuntu/leafycampus/bg4-master/bg4/target/lib/* org.spo.ifs.template.Main
+
+set -u
+
+deploy_root=/home/ubuntu/leafycampus
+deploy_hour=$(TZ="Asia/Calcutta" date +%Y%m%d%H)
+secret=${secret:-${DEPLOY_SECRET:-}}
+hash=$(echo -n "${secret}${deploy_hour}" | sha256sum | cut -c1-20)
+last_deploy="$deploy_root/last-deploy.flag"
+
+echo "$hash"
+
+flag_file=$(curl -fsSL \
+  https://raw.githubusercontent.com/premganz/bg4/robot/bg4/deploy.flag)
+current_flag=$(printf '%s\n' "$flag_file" |
+  sed -n 's/^DEPLOY_HASH=//p')
+
+if [ "$current_flag" = "$hash" ] || [ "${1:-}" = "7" ]; then
+  if [ "${1:-}" != "7" ] && grep -q "^${current_flag}$" "$last_deploy" 2>/dev/null; then
+    echo "Deployment already completed for the current flag."
+    exit 0
+  fi
+
+  echo "Found flag."
+  cd "$deploy_root" || exit 1
+  rm -rf master.zip bg4-robot
+  wget https://github.com/premganz/bg4/archive/refs/heads/robot.zip -O master.zip
+  unzip master.zip
+
+  cd bg4-robot/bg4 || exit 1
+  mvn clean install -P fatjar || exit 1
+
+  killall java 2>/dev/null
+  sleep 5
+  java -cp \
+    target/bg4-b1.6.2.jar:src/main/resources/*:target/lib/* \
+    org.spo.ifs.template.Main >> "$deploy_root/bg4.log" 2>&1 &
+
+  echo "$current_flag" > "$last_deploy"
 fi
-echo done
+
+echo "Done"

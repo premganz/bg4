@@ -41,7 +41,6 @@ public class K0101 extends AbstractTask {
 	public NavEvent initTask(TrxInfo info) throws Exception {
 		logger.debug("in K0101");
 		HomePage page = new HomePage();
-		page.setSubTitle("Welcome Page");
 		page.setPageTypeCode("CONTENT");
 		ActionAssembly aa = new ActionAssembly();
 		aa.setCodes("About","about","","");
@@ -49,7 +48,7 @@ public class K0101 extends AbstractTask {
 		page.setWelcomeContent(response_content);
 		Menu sideBarMenu = new MenuFactory().homePageMenu();
 //		page.setSubTitle("Forum for Scholarship and Exploration");
-		page.setSubTitle("AI Ethics Consulting");//agency for minimalist software design
+		page.setSubTitle("AI Ethics Oracle");//agency for minimalist software design
 		page.setSideBarMenu(sideBarMenu);
 		Gson gson = GsonUtils.getGson();
 		

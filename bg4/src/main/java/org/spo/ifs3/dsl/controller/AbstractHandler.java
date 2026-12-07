@@ -104,10 +104,15 @@ public abstract class AbstractHandler {
 	}
 	public String  handle1(String pageEvent, String dataId, StateInfo state, TrxInfo info, HttpServletRequest request) throws Exception{
 		configureChannel();
-		NavEvent navevent= info.getState().lastEvent;
-	
+			NavEvent navevent= null;
+			if(info.getState()==null && info.getState().lastEvent == null){
+				pageEvent = null; //force as first load
+			}else{
+				navevent= info.getState().lastEvent;
+			}
 			if(pageEvent==null){ //First load
 				navevent=new NavEvent(EventType.TRXSWITCH,this.getClass().getSimpleName().replaceAll("Handler", ""),"01","",dataId );
+				info.getState().lastEvent = navevent;
 				NavEvent returnEvent= handleInBound(navevent, info);
 				return handleOutBound(returnEvent,request,info);
 

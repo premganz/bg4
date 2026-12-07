@@ -11,6 +11,7 @@ public interface Constants {
 	
 	public String getRepoPath();
 	public String getLandingPage();//trx/M01/LA01T
+	public String getFallbackRedirectUrl();
 	public int getPortNumber();
 	
 //	{

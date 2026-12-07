@@ -10,7 +10,7 @@
 
 
 
-<script src="../js/cms.js" referrerpolicy="origin"></script>
+<script src="../js/cms.js?v=metadata-builder-6" referrerpolicy="origin"></script>
 <script type="text/javascript">
         tinymce.init({
         	plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount linkchecker',
@@ -43,6 +43,114 @@
 <link
 	href='https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800'
 	rel='stylesheet' type='text/css'></link>
+
+<style>
+	.metadata-editor,
+	.metadata-editor textarea {
+		box-sizing: border-box;
+		width: 100%;
+	}
+	.metadata-editor {
+		margin-top: 16px;
+		position: relative;
+	}
+	.metadata-editor textarea {
+		display: block;
+		font-family: Consolas, monospace;
+		line-height: 1.4;
+		min-height: 240px;
+		resize: vertical;
+	}
+	.metadata-help {
+		background: #f7f7f7;
+		border: 1px solid #ccc;
+		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+		left: 0;
+		margin: 8px 0;
+		max-width: 800px;
+		padding: 36px 12px 12px;
+		position: absolute;
+		top: 58px;
+		width: calc(100% - 26px);
+		z-index: 1000;
+	}
+	.metadata-help-close {
+		cursor: pointer;
+		position: absolute;
+		right: 8px;
+		top: 6px;
+	}
+	.metadata-help pre {
+		overflow-x: auto;
+		white-space: pre-wrap;
+	}
+	.metadata-builder {
+		background: rgba(0, 0, 0, 0.45);
+		bottom: 0;
+		left: 0;
+		overflow: auto;
+		position: fixed;
+		right: 0;
+		top: 0;
+		z-index: 2000;
+	}
+	.metadata-builder-dialog {
+		background: white;
+		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+		margin: 5vh auto;
+		max-width: 900px;
+		padding: 20px;
+		position: relative;
+		width: 90%;
+	}
+	.metadata-builder-close {
+		position: absolute;
+		right: 10px;
+		top: 10px;
+	}
+	.metadata-tabs {
+		border-bottom: 1px solid #ccc;
+		margin: 18px 0 12px;
+	}
+	.metadata-tab {
+		background: #eee;
+		border: 1px solid #ccc;
+		border-bottom: 0;
+		margin-right: 4px;
+		padding: 8px 14px;
+	}
+	.metadata-tab.active {
+		background: white;
+		font-weight: bold;
+	}
+	.metadata-panel {
+		min-height: 260px;
+	}
+	.metadata-row {
+		border: 1px solid #ddd;
+		margin-bottom: 8px;
+		padding: 8px;
+	}
+	.metadata-row label {
+		display: inline-block;
+		margin-right: 8px;
+		vertical-align: top;
+	}
+	.metadata-row input,
+	.metadata-row select {
+		max-width: 100%;
+	}
+	.metadata-image-preview {
+		max-height: 140px;
+		max-width: 240px;
+		margin: 8px 0;
+	}
+	.metadata-item {
+		border-bottom: 1px solid #eee;
+		padding: 6px 0;
+		overflow-wrap: anywhere;
+	}
+</style>
 
 </head>
 
@@ -124,7 +232,9 @@
 				<tr>
 					<td></td>
 					<td><br></br>
-						<button id="fetch" onClick="loadContent()">Post</button> <input
+						<button type="submit" id="postTop">Post</button>
+						<button type="button" class="postTemp">POST-TEMP</button>
+						<span class="postTempStatus"></span> <input
 						type="checkbox" name="active" th:field="${content.publishReady}">Publish</input>
 					</td>
 				</tr>
@@ -138,6 +248,8 @@
 						<br></br> <input type="submit" id="doUpdate"
 							name="_eventId_updateData" value="POST"
 							onclick="return confirm('Are you sure you want to save?')" />
+						<button type="button" class="postTemp">POST-TEMP</button>
+						<span class="postTempStatus"></span>
 					</p>
 				</div>
 
@@ -145,8 +257,144 @@
 					<textarea id="mytextarea2" cols="80" rows="40"></textarea>
 				</div>
 
-				<div id="metadataarea" >
-					<textarea id="mytextarea3" style= "font-family:Consolas; line-height: initial;  -webkit-font-smoothing:subpixel-anitaliased" cols="120" rows="20" th:field="*{content.meta}"></textarea>
+				<div id="metadataarea" class="metadata-editor">
+					<h3>Page metadata</h3>
+					<button type="button" id="metadataHelpButton"
+						aria-expanded="false" aria-controls="metadataHelp">Metadata help</button>
+					<button type="button" id="metadataBuilderButton">Metadata builder</button>
+					<div id="metadataHelp" class="metadata-help" hidden="true"
+						role="dialog" aria-label="Page metadata help">
+						<button type="button" id="metadataHelpClose"
+							class="metadata-help-close"
+							aria-label="Close metadata help">Close &times;</button>
+						<strong>Supported page metadata</strong>
+						<p>Use valid JSON. Leave a list empty when that section is not needed.</p>
+						<pre>{
+  "photoStripLeadingLines": 2,
+  "photoStripSaturation": 100,
+  "photoStrip": ["https://example.com/photo.jpg"],
+  "linkedItems": [{
+    "href": "https://example.com",
+    "label": "Link label",
+    "metaInfo": "Short supporting text",
+    "description": "Page-bottom link heading",
+    "showIc": true,
+    "date": "2026-12-03"
+  }],
+  "newsItems": [{
+    "text": "Side link title",
+    "link": "https://example.com/news"
+  }]
+}</pre>
+						<p><strong>photoStrip:</strong> sidebar photo URLs.
+							<strong>linkedItems:</strong> page-bottom/related links.
+							<strong>newsItems:</strong> sidebar links.</p>
+					</div>
+					<textarea class="metadataTextarea" rows="18"
+						placeholder='{"photoStrip":[],"linkedItems":[],"newsItems":[]}'
+						th:field="*{content.meta}"></textarea>
+
+					<div id="metadataBuilder" class="metadata-builder" hidden="true"
+						role="dialog" aria-modal="true" aria-label="Metadata builder">
+						<div class="metadata-builder-dialog">
+							<button type="button" id="metadataBuilderClose"
+								class="metadata-builder-close"
+								aria-label="Close metadata builder">Close &times;</button>
+							<h3>Metadata builder</h3>
+							<p>Edit visual metadata and apply it to the JSON textarea.</p>
+							<div class="metadata-tabs">
+								<button type="button" class="metadata-tab active" data-panel="images">Images</button>
+								<button type="button" class="metadata-tab" data-panel="links">Page links</button>
+								<button type="button" class="metadata-tab" data-panel="news">News links</button>
+							</div>
+
+							<div id="metadata-images" class="metadata-panel">
+								<div class="metadata-row">
+									<label>Wikimedia or image URL
+										<input type="url" id="metadataImageUrl" style="width: 430px;"
+											placeholder="https://upload.wikimedia.org/.../220px-image.jpg" />
+									</label>
+									<label>Thumbnail width
+										<select id="metadataImageWidth">
+											<option value="120">120px</option>
+											<option value="220" selected="selected">220px</option>
+											<option value="320">320px</option>
+											<option value="640">640px</option>
+											<option value="800">800px</option>
+										</select>
+									</label>
+									<label>Leading lines
+										<input type="number" id="metadataPhotoLeadingLines"
+											min="0" max="20" step="1" value="0" style="width: 70px;" />
+									</label>
+									<label>Saturation (%)
+										<input type="number" id="metadataPhotoSaturation"
+											min="1" max="200" step="1" value="100" style="width: 70px;" />
+									</label>
+									<button type="button" id="metadataImagePreview">Preview</button>
+									<button type="button" id="metadataImageAdd"
+										onclick="return addMetadataImage();">Add image</button>
+									<div id="metadataImagePreviewArea"></div>
+								</div>
+								<div id="metadataImageItems"></div>
+							</div>
+
+							<div id="metadata-links" class="metadata-panel" hidden="true">
+								<div class="metadata-row">
+									<label>Link source
+										<select id="metadataLinkSource">
+											<option value="internal">Internal article/page</option>
+											<option value="external">External link</option>
+										</select>
+									</label>
+									<label>Internal page
+										<select id="metadataInternalLinks" style="width: 360px;">
+											<option value="">Loading page taxonomy...</option>
+										</select>
+									</label>
+									<label>URL
+										<input type="text" id="metadataLinkUrl" style="width: 360px;" />
+									</label>
+									<label>Heading
+										<input type="text" id="metadataLinkDescription" />
+									</label>
+									<label>Supporting text
+										<input type="text" id="metadataLinkMeta" />
+									</label>
+									<label>Label
+										<input type="text" id="metadataLinkLabel" />
+									</label>
+									<label>Date
+										<input type="date" id="metadataLinkDate" />
+									</label>
+									<button type="button" id="metadataLinkAdd"
+										onclick="return addMetadataLink();">Add page link</button>
+								</div>
+								<div id="metadataLinkItems"></div>
+							</div>
+
+							<div id="metadata-news" class="metadata-panel" hidden="true">
+								<div class="metadata-row">
+									<label>Title
+										<input type="text" id="metadataNewsTitle" style="width: 280px;" />
+									</label>
+									<label>News URL
+										<input type="url" id="metadataNewsUrl" style="width: 430px;" />
+									</label>
+									<button type="button" id="metadataNewsAdd"
+										onclick="return addMetadataNews();">Add news link</button>
+								</div>
+								<div id="metadataNewsItems"></div>
+							</div>
+
+							<div style="margin-top: 16px; text-align: right;">
+								<span id="metadataBuilderStatus" role="status"></span>
+								<button type="button" id="metadataBuilderApply"
+									onclick="return applyMetadataBuilder();">Apply to metadata JSON</button>
+							</div>
+							<pre id="metadataJsonPreview" style="max-height: 180px; overflow: auto;"></pre>
+						</div>
+					</div>
 				</div>
 			</div>
 		</form>

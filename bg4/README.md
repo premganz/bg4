@@ -27,22 +27,63 @@ BG4_DEBUG_PORT=5006 ./startup-java.sh -d
 
 The GitHub Actions pipeline is defined in
 [`../.github/workflows/deploy-ec2.yml`](../.github/workflows/deploy-ec2.yml).
-It runs for pushes to `main` or `master`, and can also be started manually from
-the Actions tab. This is GitHub's equivalent of a root `.gitlab-ci.yml`; unlike
+It runs for pushes to `robot`, and can also be started manually from the
+Actions tab. This is GitHub's equivalent of a root `.gitlab-ci.yml`; unlike
 GitLab CI, GitHub Actions workflow files live under `.github/workflows/`.
 
-After the Maven build succeeds, the workflow updates `bg4/deploy.flag` with the
-first 20 characters of SHA-256 over the deployment secret and the current hour
-in the `Asia/Calcutta` timezone. This matches the trigger checked by the
-existing EC2 `deploy_script.sh`. Commits that change only `deploy.flag` are
+Enable the repository pre-commit checks after cloning:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+After the Maven build succeeds, the workflow updates `bg4/deploy.flag` as a
+property file:
+
+```properties
+DEPLOY_HASH=<20-character hash>
+POLL_INTERVAL=600
+```
+
+`DEPLOY_HASH` is the first 20 characters of SHA-256 over the deployment secret
+and the current hour in the `Asia/Calcutta` timezone. `POLL_INTERVAL` controls
+the EC2 polling delay in seconds. Commits that change only `deploy.flag` are
 ignored by the workflow to prevent a trigger loop.
 
 Add a repository or `production` environment secret named `DEPLOY_SECRET`. It
 must have exactly the same value as the lower-case `secret` environment variable
 used by `deploy_script.sh` on EC2. Do not commit the secret itself.
 
+Set the optional GitHub repository variable `DEPLOY_POLL_INTERVAL` to change
+the polling delay. It defaults to `600` and cannot be less than `60`.
+
 The EC2 machine continues to control when it downloads and deploys the
 repository, so inbound port 22 does not need to be opened for GitHub Actions.
+Keep the deployment polling scripts in `/home/ubuntu/leafycampus` and create a
+private environment file containing the same secret:
+
+```sh
+cd /home/ubuntu/leafycampus
+printf 'secret=%q\n' 'replace-with-deploy-secret' > .deploy.env
+chmod 600 .deploy.env
+```
+
+Run the poller manually with the following command. It checks every 10 minutes
+by default:
+
+```sh
+nohup ./deploy_poll.sh > deploy-poll.log 2>&1 &
+```
+
+The poller requires no crontab. It calls `deploy_script.sh`, which deploys only
+when the flag is valid for the current `Asia/Calcutta` hour. The last processed
+flag is stored in `/home/ubuntu/leafycampus/last-deploy.flag`, so one flag is
+not deployed repeatedly during polling. After each check, the poller reads
+`POLL_INTERVAL` from the same `deploy.flag` file.
+
+Each deployment uses the CMS tree downloaded at
+`bg4-robot/bg4/src/main/resources/data-cms`. The deployment script does not run
+`CmsUtils` or recreate files from the schema.
 
 ## Development mode
 

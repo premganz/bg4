@@ -8,11 +8,11 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.slf4j.Logger;
@@ -202,39 +202,33 @@ public class PageService {
 	}
 
 
-	public void writePage(String fileName, String content, String metaContent, boolean publishNow){
+	public void writePage(String fileName, String content, String metaContent, boolean publishNow) throws IOException{
 		File f = null;
-		StringBuffer buf = new StringBuffer();
-		URL resourceUrl = getClass().getResource("/posts/HelloWorld.html");
-		BufferedWriter writerBuf = null;
 		String repoPath=constants.getRepoPath();
 		if(!publishNow) {
 			repoPath=constants.getRepoPath().replaceAll("cms1", "cms-staging");
 		}
 		System.out.println("writing to file "+constants.getRepoPath()+"/"+fileName);
 		f= new File(repoPath+"/content/"+fileName);
-		FileWriter writer;
-		
-		try {
-			writer= new FileWriter(f);
-			writerBuf = new BufferedWriter(writer);
+		try (BufferedWriter writerBuf = new BufferedWriter(new FileWriter(f))) {
 			writerBuf.write(content+AppConstants.CONTENT_SEPERATOR+metaContent);
-
-
-		} catch (IOException e1) {
-			buf.append("FILE not found");
-			e1.printStackTrace();
-		}
-		finally{
-			try {
-				writerBuf.close();
-			} catch (IOException e) {
-				e.printStackTrace();
-				buf.append("ERROR");
-			}
 		}
 
+		if (publishNow) {
+			FileUtils.deleteQuietly(new File(f.getAbsolutePath()+".bak"));
+		}
+	}
 
+	public void writeTemporaryPage(String fileName, String content, String metaContent) throws IOException {
+		File f = new File(constants.getRepoPath()+"/content/"+fileName);
+		File backup = new File(f.getAbsolutePath()+".bak");
+		if (f.exists() && !backup.exists()) {
+			FileUtils.copyFile(f, backup);
+		}
+
+		try (BufferedWriter writer = new BufferedWriter(new FileWriter(f))) {
+			writer.write(content+AppConstants.CONTENT_SEPERATOR+metaContent);
+		}
 	}
 
 	
@@ -249,8 +243,13 @@ public class PageService {
 		}
 
 		File[] fileArray = new File(resourcePath).listFiles();
+		if (fileArray == null) {
+			return resultList;
+		}
 		for(File f1:fileArray) {
-			resultList.add(f1.getName());
+			if (!f1.getName().endsWith(".bak")) {
+				resultList.add(f1.getName());
+			}
 		}
 		return resultList;
 	}
@@ -324,8 +323,13 @@ public class PageService {
 		}
 
 		File[] fileArray = new File(resourcePath).listFiles();
+		if (fileArray == null) {
+			return resultList;
+		}
 		for(File f1:fileArray) {
-			resultList.add(f1.getName());
+			if (!f1.getName().endsWith(".bak")) {
+				resultList.add(f1.getName());
+			}
 		}
 		return resultList;
 	}
