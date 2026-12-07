@@ -28,3 +28,10 @@ for forbidden_fragment in "${forbidden_fragments[@]}"; do
     exit 1
   fi
 done
+
+if printf '%s\n' "$staged_additions" \
+    | grep -E '\.antMatchers\("/admin/\*\*"\)\.permitAll\(\)' >/dev/null; then
+  echo "Commit blocked: /admin/** permitAll is a temporary local security bypass." >&2
+  echo "Restore role protection before committing Spring Security configuration." >&2
+  exit 1
+fi

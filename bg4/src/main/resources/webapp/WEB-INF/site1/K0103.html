@@ -125,9 +125,10 @@
 						
 
 					</div>
-					<div class="photo-strip" th:style="'margin-top:'+${hom.pageMeta.photoStripLeadingSpace}">
-					<div th:each="link : ${hom.pageMeta.photoStrip}">
-						<img th:src="${link}" alt="" th:style="'filter:'+${hom.pageMeta.photoStripFilter}+';'"></img>
+					<div class="photo-strip">
+					<div th:each="link : ${hom.pageMeta.photoStrip}"
+						th:style="'margin-top:' + ${link.leadingSpace}">
+						<img th:src="${link.url}" alt="" th:style="'filter:'+${hom.pageMeta.photoStripFilter}+';'"></img>
 					</div>
 					</div>
 					

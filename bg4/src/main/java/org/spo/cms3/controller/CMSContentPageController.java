@@ -57,7 +57,6 @@ public class CMSContentPageController {
 		PostContent content1 = new PostContent();
 		content1.setHtmlContent("hello");
 		content1.setMeta("{\n"
-				+ "  \"photoStripLeadingLines\": 0,\n"
 				+ "  \"photoStripSaturation\": 100,\n"
 				+ "  \"photoStrip\": [],\n"
 				+ "  \"linkedItems\": [],\n"

@@ -5,7 +5,7 @@ import java.util.Calendar;
 import java.util.List;
 
 public class PageMeta {
-	private List<String> photoStrip;
+	private List<PhotoItem> photoStrip;
 	private int photoStripLeadingLines;
 	private int photoStripSaturation = 100;
 	private List<NewsItem> newsItems;
@@ -42,25 +42,23 @@ public class PageMeta {
 		this.newsItems = newsItems;
 	}
 
-	public List<String> getPhotoStrip() {
+	public List<PhotoItem> getPhotoStrip() {
+		if (photoStrip != null && photoStripLeadingLines > 0) {
+			for (PhotoItem photo : photoStrip) {
+				if (photo.getLeadingLines() == 0) {
+					photo.setLeadingLines(photoStripLeadingLines);
+				}
+			}
+		}
 		return photoStrip;
 	}
 
-	public void setPhotoStrip(List<String> photoStrip) {
+	public void setPhotoStrip(List<PhotoItem> photoStrip) {
 		this.photoStrip = photoStrip;
 	}
 
-	public int getPhotoStripLeadingLines() {
-		return photoStripLeadingLines;
-	}
-
 	public void setPhotoStripLeadingLines(int photoStripLeadingLines) {
-		this.photoStripLeadingLines = photoStripLeadingLines < 0
-				? 0 : photoStripLeadingLines;
-	}
-
-	public String getPhotoStripLeadingSpace() {
-		return (photoStripLeadingLines * 1.5)+"em";
+		this.photoStripLeadingLines = Math.max(0, photoStripLeadingLines);
 	}
 
 	public int getPhotoStripSaturation() {

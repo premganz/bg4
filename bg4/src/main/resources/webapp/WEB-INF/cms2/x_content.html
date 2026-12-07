@@ -10,7 +10,7 @@
 
 
 
-<script src="../js/cms.js?v=metadata-builder-6" referrerpolicy="origin"></script>
+<script src="../js/cms.js?v=metadata-builder-7" referrerpolicy="origin"></script>
 <script type="text/javascript">
         tinymce.init({
         	plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount linkchecker',
@@ -270,9 +270,11 @@
 						<strong>Supported page metadata</strong>
 						<p>Use valid JSON. Leave a list empty when that section is not needed.</p>
 						<pre>{
-  "photoStripLeadingLines": 2,
   "photoStripSaturation": 100,
-  "photoStrip": ["https://example.com/photo.jpg"],
+  "photoStrip": [{
+    "url": "https://example.com/photo.jpg",
+    "leadingLines": 2
+  }],
   "linkedItems": [{
     "href": "https://example.com",
     "label": "Link label",
@@ -286,7 +288,7 @@
     "link": "https://example.com/news"
   }]
 }</pre>
-						<p><strong>photoStrip:</strong> sidebar photo URLs.
+						<p><strong>photoStrip:</strong> sidebar photo URLs and per-photo leading lines.
 							<strong>linkedItems:</strong> page-bottom/related links.
 							<strong>newsItems:</strong> sidebar links.</p>
 					</div>
@@ -323,7 +325,7 @@
 											<option value="800">800px</option>
 										</select>
 									</label>
-									<label>Leading lines
+									<label>Leading lines for this photo
 										<input type="number" id="metadataPhotoLeadingLines"
 											min="0" max="20" step="1" value="0" style="width: 70px;" />
 									</label>

@@ -16,7 +16,6 @@ $(document).ready(function(){
 
 var metadataModel = {
 	photoStrip: [],
-	photoStripLeadingLines: 0,
 	photoStripSaturation: 100,
 	linkedItems: [],
 	newsItems: []
@@ -44,11 +43,24 @@ function loadMetadataModel() {
 	} catch (exception) {
 		metadataModel = {};
 	}
-	metadataModel.photoStrip = $.isArray(metadataModel.photoStrip) ? metadataModel.photoStrip : [];
-	metadataModel.photoStripLeadingLines = Math.max(
+	var legacyLeadingLines = Math.max(
 		0,
 		parseInt(metadataModel.photoStripLeadingLines, 10) || 0
 	);
+	metadataModel.photoStrip = $.isArray(metadataModel.photoStrip) ? $.map(
+		metadataModel.photoStrip,
+		function (photo) {
+			photo = typeof photo === "string" ? {url: photo} : (photo || {});
+			return {
+				url: photo.url || "",
+				leadingLines: Math.max(
+					0,
+					parseInt(photo.leadingLines, 10) || legacyLeadingLines
+				)
+			};
+		}
+	) : [];
+	delete metadataModel.photoStripLeadingLines;
 	metadataModel.photoStripSaturation = Math.max(1, Math.min(
 		200, parseInt(metadataModel.photoStripSaturation, 10) || 100
 	));
@@ -90,9 +102,9 @@ function removeMetadataItem(type, index) {
 
 function renderMetadataItems() {
 	var imageItems = $("#metadataImageItems").empty();
-	$.each(metadataModel.photoStrip, function(index, url){
+	$.each(metadataModel.photoStrip, function(index, photo){
 		$("<div/>", {"class": "metadata-item"})
-			.append($("<span/>").text(url + " "))
+			.append($("<span/>").text(photo.url + " (leading lines: " + photo.leadingLines + ") "))
 			.append($("<button/>", {
 				type: "button",
 				text: "Remove"
@@ -127,7 +139,6 @@ function renderMetadataItems() {
 	});
 
 	$("#metadataJsonPreview").text(JSON.stringify(metadataModel, null, 2));
-	$("#metadataPhotoLeadingLines").val(metadataModel.photoStripLeadingLines);
 	$("#metadataPhotoSaturation").val(metadataModel.photoStripSaturation);
 }
 
@@ -162,10 +173,6 @@ function loadInternalLinks() {
 }
 
 function addMetadataImage() {
-	metadataModel.photoStripLeadingLines = Math.max(
-		0,
-		parseInt($("#metadataPhotoLeadingLines").val(), 10) || 0
-	);
 	var url = resizedImageUrl(
 		$("#metadataImageUrl").val(),
 		$("#metadataImageWidth").val()
@@ -174,7 +181,13 @@ function addMetadataImage() {
 		alert("Enter an image URL.");
 		return false;
 	}
-	metadataModel.photoStrip.push(url);
+	metadataModel.photoStrip.push({
+		url: url,
+		leadingLines: Math.max(
+			0,
+			parseInt($("#metadataPhotoLeadingLines").val(), 10) || 0
+		)
+	});
 	$("#metadataImageUrl").val("");
 	$("#metadataImagePreviewArea").empty();
 	renderMetadataItems();
@@ -243,17 +256,8 @@ $(document).ready(function(){
 		$("#metadataLinkSource").trigger("change");
 		setMetadataLinkDateToday();
 		$("#metadataBuilder").show();
-		$("#metadataPhotoLeadingLines").val(metadataModel.photoStripLeadingLines);
 		$("#metadataPhotoSaturation").val(metadataModel.photoStripSaturation);
 		$("#metadataBuilderClose").focus();
-	});
-
-	$("#metadataPhotoLeadingLines").change(function(){
-		metadataModel.photoStripLeadingLines = Math.max(
-			0,
-			parseInt($(this).val(), 10) || 0
-		);
-		applyMetadataModel();
 	});
 
 	$("#metadataPhotoSaturation").change(function(){
