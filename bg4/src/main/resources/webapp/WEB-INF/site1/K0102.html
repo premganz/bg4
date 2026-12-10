@@ -38,6 +38,37 @@
 <script src="../../js/clean-blog.min.js"></script>
 <script src="../../../js/cms.js" referrerpolicy="origin"></script>
 <script src="../../../js/sidebar-current.js" referrerpolicy="origin"></script>
+<style type="text/css">
+.k0102-article-index {
+	min-height: 100%;
+	padding-left: 18px;
+}
+.k0102-divider {
+	border-right: 2px dotted #b8b8b8;
+}
+.k0102-section-title {
+	background-color: #f2f2f2;
+	border-bottom: 1px solid #777;
+	margin: 18px 0;
+	padding: 8px 10px;
+}
+.k0102-news {
+	margin-top: 28px;
+}
+@media (min-width: 768px) {
+	.k0102-content-row {
+		display: flex;
+	}
+	.k0102-content-row > [class*="col-"] {
+		float: none;
+	}
+}
+@media (max-width: 767px) {
+	.k0102-divider {
+		border-right: 0;
+	}
+}
+</style>
 </head>
 
 <body>
@@ -57,7 +88,7 @@
 		</header>
 
 		<div class="container-fluid" style="padding-left: 0px">
-			<div class="row" style="background-color: white;">
+			<div class="row k0102-content-row" style="background-color: white;">
 				<div id="menubar" class="col-lg-3  col-md-3 col-sm-4 col-xs-12">
 				
 					<div id="menu"
@@ -134,67 +165,49 @@
 					
 				
 				</div>
-				<div id="maintextwrapper" class="col-lg-7  col-md-8 col-sm-8 col-xs-12">
+				<div id="maintextwrapper" class="k0102-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
 					<div id="maintext" class="container1" style="border-right-color: yellow;padding-left:10px;">
 					<button id="mobilemode1" class="btn btn-easy-read" >Show Menu</button>
+						<h2 class="k0102-section-title">Cover</h2>
 						<div th:utext="${hom.welcomeContent}"></div>
 			
 					</div>
 
 
-					<!-- Main Content -->
+					<!-- News -->
 					<div class="container1">
+						<section class="k0102-news">
+							<h3>News</h3>
+							<div class="row" th:each="link : ${hom.pageMeta.newsItems}">
+								<div class="footnote">
+									<a class="news-link" th:href="${link.link}" th:target="_blank">
+										<p th:text="${link.text}"></p>
+									</a>
+									<hr></hr>
+								</div>
+							</div>
+							<a style="cursor: pointer; font-size: 12px; text-decoration: underline;"
+								onclick="return form_action_load('','pages','news','view',0);">More News</a>
+						</section>
+					</div>
+				</div>
 
-						<h2></h2>
-						<hr></hr>
-						
-						
+				<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
+					<section class="k0102-article-index">
+						<h2 class="k0102-section-title">Index of Articles</h2>
 						<div class="row1" th:each="link : ${hom.pageMeta.linkedItems}">
-						
 							<div class="post-preview">
 								<a th:href="${link.href}">
-									<h3 th:text="${#strings.isEmpty(link.label) ? link.description : link.label}"
-										style="font-weight: bold; color: #337ab7;"></h3>
+									<h3 class="post-title"
+										th:text="${#strings.isEmpty(link.label) ? link.description : link.label}"></h3>
 									<h4 class="post-subtitle" th:text="${link.description}"></h4>
 								</a>
 								<div th:text="${link.metaInfo}"></div>
-								<p class="post-meta">
-								<h5>
-									Posted by <a th:href="${link.href}">Admin</a>
-								</h5>
-								<p th:text="${link.date}"></p>
-								</p>
-
+								<div th:text="${link.displayDate}"></div>
 								<hr></hr>
-
 							</div>
 						</div>
-						
-					
-					</div>
-					
-				</div>
-				<!-- Modal -->
-				
-
-				<div class="col-lg-2  col-md-1 col-sm-1 col-xs-12">
-					<!-- <div class="newsColumn" style="background-color:#b1d41a78;"> -->
-					<p>
-					<H3>News</H3>
-					</p>
-					<div class="row" th:each="link : ${hom.pageMeta.newsItems}">
-						<div class="footnote">
-							<a th:href="${link.link}" th:target="_blank">
-								<p th:text="${link.text}"></p>
-								
-							</a>
-							
-							<hr></hr>
-						</div>
-					</div>
-					<a style="cursor: pointer; font-size: 12px; text-decoration: underline;" onclick="return form_action_load('','pages','news','view',0);">More
-						News</a>
-					<!-- </div> -->
+					</section>
 				</div>
 			</div>
 

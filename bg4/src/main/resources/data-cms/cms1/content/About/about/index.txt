@@ -1,6 +1,17 @@
+<h2 style="text-align: left;"><span style="font-family: georgia, palatino, serif;">About the Leafy Campus Studio</span></h2>
+<p>The Leafy campus Studio is just a space in a given time span considered recognizable and capable of being labelled in the human scale. It has its existence in the 'site' projected in the internet here. The physical address is in Chennai, Tamilnadu and it could be contacted and reached through mail channel shown in the contact page. It does not stand for any metanarrative in particular - it is more of a studio that embeds itself in the concerns of the times. We had been active on and off since 2014 and we have&nbsp; been publishing material as books and blog posts through various channels. The links to published material is provided in our publications tab. The Studio is currently run by a small collective of Software Architects from Chennai. The publications are the author's own work and is forged in this shop. The shop itself is non profit and runs based on contributions by the members for its upkeep.&nbsp;</p>
+<p>For us,<span style="font-size: 18pt;"> t<span style="color: rgb(126, 140, 141);">he flagship project is Y2K25 for now</span>.</span> This is a&nbsp;mission for the times.&nbsp;</p>
+<p>The Project itself is an early recognition of the need of a specialized collective movement to properly integrate and understand AI in our everyday lives. We pay attention and offer our services as a collective to one focussed area where we hope to make the most certain impact. These are IT consulting Firms that in turn consult commercial firms by building IT systems for the conduct of their business. We can be seen as a deep tech studio that provides consulting to the consultants through our members. As said, the studio itself is a humanist endeavour and not for profit.&nbsp;</p>
+<p style="text-align: center;"><span style="font-size: 8pt;">aAAAa</span></p>
 <p>&nbsp;</p>
-<h2 style="text-align: center;">About</h2>
-<p>There is a need for a non profit consulting (cost only for some supplies) that could guide the present corporate ecosystem through these turbulent times of AI driven coding and assumption of business functionalities. These involve consulting on ethics, helping existing IT consultants to roll out Agent monitoring services to their clients and to directly consult industrial firms to utilize AI in ethical ways.</p>
-<p>aAAAa</p>
-<p>&nbsp;</p>
-<p>&nbsp;</p>998762342090093189779There is a need for a non profit consulting (cost only for some supplies) that could guide the present corporate ecosystem through these turbulent times of AI driven coding and assumption of business functionalities. These involve consulting on ethics, helping existing IT consultants to roll out Agent monitoring services to their clients and to directly consult industrial firms to utilize AI in ethical ways.
+<p>&nbsp;</p>998762342090093189779{
+  "photoStrip": [
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Ready_for_2000%2C_Fujitsu_Siemens_SCENIC_Mobile_510_P_300_brochure.svg/500px-Ready_for_2000%2C_Fujitsu_Siemens_SCENIC_Mobile_510_P_300_brochure.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+      "leadingLines": 1
+    }
+  ],
+  "photoStripSaturation": 40,
+  "linkedItems": [],
+  "newsItems": []
+}
