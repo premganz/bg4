@@ -48,13 +48,13 @@
 		style.textContent =
 			"#menu a." + ACTIVE_CLASS + ", " +
 			"#menu li a." + ACTIVE_CLASS + "{" +
-				"background-color:#9ffd06!important;" +
+				"background-color:#9ffd0685!important;" +
 				"color:#000!important;" +
 				"font-weight:bold!important;" +
 				"text-decoration:none!important;" +
 			"}" +
 			"#menu li." + ACTIVE_CLASS + "-item{" +
-				"background-color:#9ffd06!important;" +
+				"background-color:#9ffd0685!important;" +
 			"}";
 		document.head.appendChild(style);
 	}

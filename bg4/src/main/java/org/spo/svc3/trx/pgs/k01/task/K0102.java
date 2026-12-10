@@ -44,7 +44,7 @@ public class K0102 extends AbstractTask {
 		String minorCode = aa.getMinorCode();
 		
 		if(K01Toolkit.getMode(info).equals("landing")) {
-			page.setStyleClass("blackbody_minor");
+			page.setStyleClass("blackbody_action");
 			minorCode=K01Toolkit.getMinorCode(info);
 		}
 		if(K01Toolkit.getMode(info).equals("topic")) {

@@ -39,6 +39,72 @@
 <script src="../../js/clean-blog.min.js"></script>
 <script src="../../../js/cms.js" referrerpolicy="origin"></script>
 <script src="../../../js/sidebar-current.js" referrerpolicy="origin"></script>
+<style type="text/css">
+.k0101-about {
+	position: relative;
+	max-height: 18em;
+	overflow: hidden;
+	transition: max-height 0.25s ease;
+}
+.k0101-about::after {
+	background: linear-gradient(to bottom, rgba(255,255,255,0), #fff);
+	bottom: 0;
+	content: "";
+	height: 4em;
+	left: 0;
+	pointer-events: none;
+	position: absolute;
+	right: 0;
+}
+.k0101-about.is-expanded {
+	max-height: none;
+}
+.k0101-about.is-expanded::after {
+	display: none;
+}
+.k0101-about > h2:first-child {
+	display: none;
+}
+.k0101-read-more {
+	margin-top: 8px;
+}
+.k0101-cards,
+.k0101-news,
+.k0101-contact {
+	border-top: 2px dotted #b8b8b8;
+	margin-top: 28px;
+	padding-top: 10px;
+}
+.k0101-card {
+	border: 1px solid #d7d7d7;
+	min-height: 180px;
+	padding: 0 18px 18px;
+}
+.k0101-card h3 {
+	background-color: #f2f2f2;
+	border-bottom: 1px solid #777;
+	margin: 0 -18px 18px;
+	padding: 8px 10px;
+}
+.k0101-card a,
+.k0101-contact a {
+	font-weight: 700;
+	text-decoration: underline;
+}
+.k0101-contact {
+	background-color: #f2f2f2;
+	margin-bottom: 30px;
+	padding: 18px;
+}
+@media (min-width: 768px) {
+	.k0101-card-row {
+		display: flex;
+	}
+	.k0101-card-row > [class*="col-"] {
+		float: none;
+	}
+}
+</style>
 </head>
 
 <body>
@@ -59,9 +125,7 @@
 		</header>
 
 		<div class="container-fluid" style="padding-left: 0px">
-		
-			<div class="row" style="background-color: white;">
-			
+			<div class="row k0102-content-row" style="background-color: white;">
 				<div id="menubar" class="col-lg-3  col-md-3 col-sm-4 col-xs-12" >
 				
 				
@@ -136,50 +200,87 @@
 					
 				
 				</div>
-				<div id="maintextwrapper" class="col-lg-7  col-md-8 col-sm-8 col-xs-12">
-					<div id="maintext" class="container1" style="border-right-color: yellow;padding-left:10px;">
-					<button id="mobilemode1" class="btn btn-easy-read" >Show Menu</button>
-						<div th:utext="${hom.welcomeContent}"></div>
-			
+				<div id="maintextwrapper" class="journal-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
+					<div id="maintext" class="container1" style="padding-left:10px;">
+						<button id="mobilemode1" class="btn btn-easy-read" >Show Menu</button>
+						<section>
+							<h2 class="journal-section-title">Welcome</h2>
+							<div id="k0101-about" class="k0101-about" th:utext="${hom.welcomeContent}"></div>
+							<button id="k0101-read-more" class="btn btn-default btn-sm k0101-read-more"
+								type="button" aria-controls="k0101-about" aria-expanded="false">Read more</button>
+						</section>
+
+						<section class="k0101-cards">
+							<h2 class="journal-section-title">What's Cooking</h2>
+							<div class="row k0101-card-row">
+								<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+									<article class="k0101-card">
+										<h3>Y2K25</h3>
+										<p>Exploring the responsible integration of AI into everyday systems and the work of technology consultants.</p>
+										<a href="/content/K01/Problem_Statement?event=EV_article">More info</a>
+									</article>
+								</div>
+								<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+									<article class="k0101-card">
+										<h3>Methods and Practice</h3>
+										<p>Notes, experiments, and working ideas from the studio on software architecture and ethical AI deployment.</p>
+									</article>
+								</div>
+								<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+									<article class="k0101-card">
+										<h3>Studio Conversations</h3>
+										<p>Short perspectives from an active, human-scale collective of software architects and researchers.</p>
+									</article>
+								</div>
+							</div>
+						</section>
+
+						<section class="k0101-news">
+							<h2 class="journal-news-title">News</h2>
+							<div class="row" th:each="link : ${hom.pageMeta.newsItems}">
+								<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 footnote">
+									<a class="news-link" th:href="${link.link}" th:target="_blank">
+										<p th:text="${link.text}"></p>
+									</a>
+									<hr></hr>
+								</div>
+							</div>
+							<a style="cursor: pointer; font-size: 12px; text-decoration: underline;"
+								onclick="return form_action_load('','pages','news','view',0);">More News</a>
+						</section>
+
+						<section class="k0101-contact">
+							<h2>Contact and Support</h2>
+							<p>Write to the Leafy Campus Studio with questions, ideas, collaboration proposals, or requests for support.</p>
+							<a href="/content/K02/contact">Go to the contact page</a>
+							<div th:if="${hom.pageTypeCode=='CONTENT'}">
+								<button type="button" class="btn btn-primary" data-toggle="modal"
+									data-target="#exampleModal" data-whatever="@getbootstrap">Contact</button>
+							</div>
+						</section>
 					</div>
+				</div>
 
-
-					<!-- Main Content -->
-					<div class="container1">
-
-						<h2></h2>
-						<hr></hr>
-						<div th:if="${hom.pageTypeCode=='CONTENT'}">
-							<button type="button" class="btn btn-primary" data-toggle="modal"  data-target="#exampleModal" data-whatever="@getbootstrap">Contact</button>
-						</div>
+				<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
+					<section class="journal-index">
+						<h2 class="journal-section-title">Featured Links</h2>
 						<div class="row1" th:each="link : ${hom.pageMeta.linkedItems}">
-						
 							<div class="post-preview">
 								<a th:href="${link.href}">
-									<h4 class="post-title"
-										th:text="${#strings.isEmpty(link.label) ? link.description : link.label}"></h4>
-									<h5 class="post-subtitle" th:text="${link.description}"></h5>
+									<h3 class="post-title"
+										th:text="${#strings.isEmpty(link.label) ? link.description : link.label}"></h3>
+									<h4 class="post-subtitle" th:text="${link.description}"></h4>
 								</a>
 								<div th:text="${link.metaInfo}"></div>
-								<p class="post-meta">
-								<h5>
-									Posted by <a th:href="${link.href}">Admin1</a>
-								</h5>
-								<div th:text="${link.date}"></div>
-								</p>
-
+								<div th:text="${link.displayDate}"></div>
 								<hr></hr>
-
 							</div>
 						</div>
-						
-					
-					</div>
-					
+					</section>
 				</div>
-				<!-- Modal -->
-				
+			</div>
 
+<!-- Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
@@ -210,38 +311,21 @@
 </div>
 
 <script>
+$('#k0101-read-more').on('click', function () {
+	var about = $('#k0101-about');
+	var expanded = about.toggleClass('is-expanded').hasClass('is-expanded');
+	$(this).attr('aria-expanded', expanded).text(expanded ? 'Read less' : 'Read more');
+});
 
 $('#exampleModal').on('show.bs.modal', function (event) {
-	  var button = $(event.relatedTarget) // Button that triggered the modal
-	  var recipient = button.data('whatever') // Extract info from data-* attributes
-	  // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
-	  // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
-	  var modal = $(this)
-	  modal.find('.modal-title').text('New message to ' + recipient)
-	  modal.find('.modal-body input').val(recipient)
-	})
+	var button = $(event.relatedTarget);
+	var recipient = button.data('whatever');
+	var modal = $(this);
+	modal.find('.modal-title').text('New message to ' + recipient);
+	modal.find('.modal-body input').val(recipient);
+});
 </script>
 
-				<div id="newsCol" class="col-lg-2  col-md-1 col-sm-1 col-xs-12">
-					<!-- <div class="newsColumn" style="background-color:#b1d41a78;"> -->
-					<p>
-					<H3>External Links</H3>
-					</p>
-					<div class="row" th:each="link : ${hom.pageMeta.newsItems}">
-						<div class="footnote">
-							<a th:href="${link.link}" th:target="_blank">
-								<p th:text="${link.text}"></p>
-								
-							</a>
-							
-							<hr></hr>
-						</div>
-					</div>
-					<a style="cursor: pointer; font-size: 12px; text-decoration: underline;" onclick="return form_action_load('','pages','news','view',0);">More
-						News</a>
-					<!-- </div> -->
-				</div>
-			</div>
 
 			<div class="row">
 				<div id="footer">
@@ -256,20 +340,6 @@ $('#exampleModal').on('show.bs.modal', function (event) {
 			</div>
 		</div>
 
-
-		<script type="text/javascript">
-			$(document).ready(function() {
-				var pageId = $('#pageId').text();
-				$('#' + pageId).css({
-					'background-color' : '#f6aa00',
-					'color' : '#9ffd06'
-
-				});
-			});
-			
-		</script>
-		
-		
 		<style type="text/css" media="screen">
 #quotes {
 	margin: 0;

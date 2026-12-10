@@ -588,3 +588,37 @@ body {
 		font-size:30px;
 		padding-right:90px;
 	}
+
+	
+.journal-index {
+	min-height: 100%;
+	padding-left: 18px;
+}
+.journal-divider {
+	border-right: 2px dotted #b8b8b8;
+}
+.journal-section-title {
+	background-color: #f2f2f2;
+	border-bottom: 1px solid #777;
+	margin: 18px 0;
+	padding: 8px 10px;
+}
+.journal-news {
+	margin-top: 28px;
+}
+.journal-news-title {
+	font-weight: 800;
+}
+@media (min-width: 768px) {
+	.k0102-content-row {
+		display: flex;
+	}
+	.k0102-content-row > [class*="col-"] {
+		float: none;
+	}
+}
+@media (max-width: 767px) {
+	.journal-divider {
+		border-right: 0;
+	}
+}

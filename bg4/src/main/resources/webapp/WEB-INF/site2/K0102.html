@@ -39,36 +39,7 @@
 <script src="../../js/clean-blog.min.js"></script>
 <script src="../../../js/cms.js" referrerpolicy="origin"></script>
 <script src="../../../js/sidebar-current.js" referrerpolicy="origin"></script>
-<style type="text/css">
-.k0102-article-index {
-	min-height: 100%;
-	padding-left: 18px;
-}
-.k0102-divider {
-	border-right: 2px dotted #b8b8b8;
-}
-.k0102-section-title {
-	background-color: #f2f2f2;
-	border-bottom: 1px solid #777;
-	margin: 18px 0;
-	padding: 8px 10px;
-}
-.k0102-news {
-	margin-top: 28px;
-}
-@media (min-width: 768px) {
-	.k0102-content-row {
-		display: flex;
-	}
-	.k0102-content-row > [class*="col-"] {
-		float: none;
-	}
-}
-@media (max-width: 767px) {
-	.k0102-divider {
-		border-right: 0;
-	}
-}
+
 </style>
 </head>
 
@@ -164,10 +135,10 @@
 					
 				
 				</div>
-				<div id="maintextwrapper" class="k0102-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
+				<div id="maintextwrapper" class="journal-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
 					<div id="maintext" class="container1" style="border-right-color: yellow;padding-left:10px;">
 					<button id="mobilemode1" class="btn btn-easy-read" >Show Menu</button>
-						<h2 class="k0102-section-title">Cover</h2>
+						<h2 class="journal-section-title">Cover</h2>
 						<div th:utext="${hom.welcomeContent}"></div>
 			
 					</div>
@@ -175,8 +146,8 @@
 
 					<!-- News -->
 					<div class="container1">
-						<section class="k0102-news">
-							<h3>News</h3>
+						<section class="journal-news">
+							<h3 class="journal-news-title">News</h3>
 							<div class="row" th:each="link : ${hom.pageMeta.newsItems}">
 								<div class="footnote">
 									<a class="news-link" th:href="${link.link}" th:target="_blank">
@@ -192,8 +163,8 @@
 				</div>
 
 				<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
-					<section class="k0102-article-index">
-						<h2 class="k0102-section-title">Index of Articles</h2>
+					<section class="journal-index">
+						<h2 class="journal-section-title">Index of Articles</h2>
 						<div class="row1" th:each="link : ${hom.pageMeta.linkedItems}">
 							<div class="post-preview">
 								<a th:href="${link.href}" class="post-title"
@@ -220,20 +191,6 @@
 			</div>
 		</div>
 
-
-		<script type="text/javascript">
-			$(document).ready(function() {
-				var pageId = $('#pageId').text();
-				$('#' + pageId).css({
-					'background-color' : '#f6aa00',
-					'color' : '#9ffd06'
-
-				});
-			});
-			
-		</script>
-		
-		
 		<style type="text/css" media="screen">
 #quotes {
 	margin: 0;
