@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>CMS3 File Manager</title>
+	<style>
+		* { box-sizing: border-box; }
+		html, body { height: 100%; margin: 0; }
+		body { background: #fff; color: #000; font: 13px monospace; }
+		.layout { display: grid; grid-template-columns: 38% 62%; height: 100%; }
+		.panel { overflow: auto; padding: 4px; }
+		.panel + .panel { border-left: 1px solid #aaa; }
+		.toolbar, .preview-toolbar { display: flex; gap: 4px; margin-bottom: 4px; }
+		button { background: none; border: 0; color: #000; cursor: pointer;
+			font: inherit; padding: 1px 3px; }
+		button:hover { text-decoration: underline; }
+		button:disabled { color: #999; cursor: not-allowed; }
+		.icon-button { font-size: 14px; min-width: 18px; padding: 0 2px; }
+		.tree ul { list-style: none; margin: 0; padding-left: 16px; }
+		.tree > ul { padding-left: 0; }
+		.tree-row { align-items: center; display: flex; min-height: 20px; }
+		.tree-name { flex: 1; overflow: hidden; text-align: left;
+			text-overflow: ellipsis; white-space: nowrap; }
+		.tree-actions { display: flex; opacity: .65; }
+		.tree-row:hover .tree-actions, .tree-row:focus-within .tree-actions { opacity: 1; }
+		.tree-toggle, .tree-spacer { display: inline-block; padding: 0; width: 16px; }
+		.icon { display: inline-block; font-size: 11px; width: 16px; }
+		.breadcrumb { border-bottom: 1px solid #ccc; padding: 2px 0 5px; }
+		.viewer { padding-top: 4px; }
+		.viewer textarea, .viewer iframe { border: 1px solid #aaa; min-height: 75vh;
+			width: 100%; }
+		.viewer textarea { font: 13px monospace; resize: vertical; }
+		.empty { padding: 8px 0; }
+		.notice { min-height: 18px; }
+		.notice.error { font-weight: bold; }
+		.file-list { border-collapse: collapse; width: 100%; }
+		.file-list td { border-bottom: 1px solid #ddd; padding: 2px; }
+		.file-list .name { width: 100%; }
+	</style>
+</head>
+<body>
+	<main class="layout">
+		<section class="panel">
+			<div class="toolbar">
+				<button type="button" id="backButton" class="icon-button"
+					title="Back" aria-label="Back">&#8592;</button>
+				<button type="button" id="refreshButton" class="icon-button"
+					title="Refresh" aria-label="Refresh">&#8635;</button>
+				<button type="button" id="pasteButton" class="icon-button"
+					title="Paste" aria-label="Paste" disabled="disabled">&#8659;</button>
+				<span id="clipboardLabel"></span>
+			</div>
+			<div id="tree" class="tree"></div>
+		</section>
+		<section class="panel">
+			<div id="breadcrumb" class="breadcrumb">cms1</div>
+			<div id="notice" class="notice"></div>
+			<div id="viewer" class="viewer"></div>
+		</section>
+	</main>
+
+	<script>
+	//<![CDATA[
+	(function () {
+		"use strict";
+
+		var root;
+		var selectedPath = "";
+		var clipboard = null;
+		var editorPath = null;
+		var collapsedPaths = {};
+
+		function request(url, options) {
+			return fetch(url, options).then(function (response) {
+				return response.text().then(function (text) {
+					var body = text ? JSON.parse(text) : {};
+					if (!response.ok) {
+						throw new Error(body.error || "Request failed.");
+					}
+					return body;
+				});
+			});
+		}
+
+		function encodedForm(values) {
+			var params = [];
+			Object.keys(values).forEach(function (key) {
+				params.push(encodeURIComponent(key) + "=" + encodeURIComponent(values[key]));
+			});
+			return params.join("&");
+		}
+
+		function post(action, values) {
+			return request("/admin/files/" + action, {
+				method: "POST",
+				headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+				body: encodedForm(values)
+			});
+		}
+
+		function findNode(node, path) {
+			if (node.path === path) return node;
+			for (var index = 0; index < node.children.length; index++) {
+				var found = findNode(node.children[index], path);
+				if (found) return found;
+			}
+			return null;
+		}
+
+		function parentNode(path) {
+			var slash = path.lastIndexOf("/");
+			return findNode(root, slash < 0 ? "" : path.substring(0, slash));
+		}
+
+		function setNotice(message, error) {
+			var notice = document.getElementById("notice");
+			notice.textContent = message || "";
+			notice.className = "notice " + (message ? (error ? "error" : "success") : "");
+		}
+
+		function loadTree() {
+			return request("/admin/files/tree").then(function (tree) {
+				root = tree;
+				var selected = findNode(root, selectedPath);
+				selectedPath = selected ? selected.path : "";
+				renderTree();
+				showSelected();
+			}).catch(showError);
+		}
+
+		function renderTree() {
+			var container = document.getElementById("tree");
+			container.innerHTML = "";
+			var list = document.createElement("ul");
+			list.appendChild(renderNode(root));
+			container.appendChild(list);
+		}
+
+		function renderNode(node) {
+			var item = document.createElement("li");
+			var row = document.createElement("div");
+			row.className = "tree-row" + (node.path === selectedPath ? " selected" : "");
+
+			if (node.directory && node.children.length) {
+				var toggle = document.createElement("button");
+				toggle.type = "button";
+				toggle.className = "tree-toggle";
+				toggle.title = collapsedPaths[node.path] ? "Expand folder" : "Collapse folder";
+				toggle.setAttribute("aria-label", toggle.title);
+				toggle.textContent = collapsedPaths[node.path] ? "\u25B6" : "\u25BC";
+				toggle.onclick = function () {
+					collapsedPaths[node.path] = !collapsedPaths[node.path];
+					renderTree();
+				};
+				row.appendChild(toggle);
+			}
+			else {
+				var spacer = document.createElement("span");
+				spacer.className = "tree-spacer";
+				row.appendChild(spacer);
+			}
+
+			var nameButton = document.createElement("button");
+			nameButton.type = "button";
+			nameButton.className = "tree-name";
+			nameButton.innerHTML = '<span class="icon">' + (node.directory ? "[D]" : "[F]") +
+				"</span> " + escapeHtml(node.name);
+			nameButton.onclick = function () {
+				selectedPath = node.path;
+				renderTree();
+				showSelected();
+			};
+			row.appendChild(nameButton);
+
+			if (node.path) {
+				var actions = document.createElement("span");
+				actions.className = "tree-actions";
+				actions.appendChild(actionButton("&#10697;", "Copy",
+					function () { setClipboard(node, false); }));
+				actions.appendChild(actionButton("&#9986;", "Cut",
+					function () { setClipboard(node, true); }));
+				actions.appendChild(actionButton("&#9998;", "Rename",
+					function () { rename(node); }));
+				actions.appendChild(actionButton("&#10005;", "Delete",
+					function () { remove(node); }));
+				row.appendChild(actions);
+			}
+
+			item.appendChild(row);
+			if (node.directory && node.children.length && !collapsedPaths[node.path]) {
+				var children = document.createElement("ul");
+				node.children.forEach(function (child) {
+					children.appendChild(renderNode(child));
+				});
+				item.appendChild(children);
+			}
+			return item;
+		}
+
+		function actionButton(icon, label, handler) {
+			var button = document.createElement("button");
+			button.type = "button";
+			button.className = "icon-button";
+			button.innerHTML = icon;
+			button.title = label;
+			button.setAttribute("aria-label", label);
+			button.onclick = function (event) {
+				event.stopPropagation();
+				handler();
+			};
+			return button;
+		}
+
+		function escapeHtml(value) {
+			return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+				.replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+		}
+
+		function showSelected() {
+			var node = findNode(root, selectedPath);
+			if (!node) return;
+			document.getElementById("breadcrumb").textContent = "cms1" +
+				(node.path ? " / " + node.path.replace(/\//g, " / ") : "");
+			if (node.directory) {
+				showDirectory(node);
+			}
+			else {
+				showFile(node);
+			}
+		}
+
+		function showDirectory(node) {
+			editorPath = null;
+			var viewer = document.getElementById("viewer");
+			viewer.innerHTML = "";
+			if (!node.children.length) {
+				viewer.innerHTML = '<div class="empty">This folder is empty.</div>';
+				return;
+			}
+			var table = document.createElement("table");
+			table.className = "file-list";
+			node.children.forEach(function (child) {
+				var row = document.createElement("tr");
+				var name = document.createElement("td");
+				name.className = "name";
+				var button = document.createElement("button");
+				button.type = "button";
+				button.className = "tree-name";
+				button.textContent = (child.directory ? "[Folder] " : "[File] ") + child.name;
+				button.onclick = function () {
+					selectedPath = child.path;
+					renderTree();
+					showSelected();
+				};
+				name.appendChild(button);
+				row.appendChild(name);
+
+				var actions = document.createElement("td");
+				actions.appendChild(actionButton("&#10697;", "Copy",
+					function () { setClipboard(child, false); }));
+				actions.appendChild(actionButton("&#9986;", "Cut",
+					function () { setClipboard(child, true); }));
+				actions.appendChild(actionButton("&#9998;", "Rename",
+					function () { rename(child); }));
+				actions.appendChild(actionButton("&#10005;", "Delete",
+					function () { remove(child); }));
+				row.appendChild(actions);
+				table.appendChild(row);
+			});
+			viewer.appendChild(table);
+		}
+
+		function showFile(node) {
+			setNotice("");
+			request("/admin/files/content?path=" + encodeURIComponent(node.path))
+				.then(function (result) {
+					var viewer = document.getElementById("viewer");
+					viewer.innerHTML = "";
+					if (!result.text) {
+						viewer.innerHTML = '<div class="empty">Binary file preview is not available. Size: ' +
+							result.size + " bytes.</div>";
+						return;
+					}
+					editorPath = result.path;
+					var textarea = document.createElement("textarea");
+					textarea.value = result.content;
+					textarea.setAttribute("aria-label", "File content");
+					var preview = document.createElement("iframe");
+					preview.setAttribute("sandbox", "");
+					preview.setAttribute("title", "Rendered HTML preview");
+					preview.style.display = "none";
+					preview.srcdoc = textarea.value;
+
+					var toolbar = document.createElement("div");
+					toolbar.className = "preview-toolbar";
+					var save = actionButton("&#8681;", "Save", function () {
+						post("save", { path: editorPath, content: textarea.value })
+							.then(function (body) { setNotice(body.message, false); })
+							.catch(showError);
+					});
+					var showPreview = actionButton("&#9673;", "Preview rendered HTML",
+						function () {
+							preview.srcdoc = textarea.value;
+							var previewing = preview.style.display === "none";
+							preview.style.display = previewing ? "block" : "none";
+							textarea.style.display = previewing ? "none" : "block";
+							showPreview.title = previewing ? "Show source" : "Preview rendered HTML";
+							showPreview.setAttribute("aria-label", showPreview.title);
+						});
+					toolbar.appendChild(save);
+					toolbar.appendChild(showPreview);
+					viewer.appendChild(toolbar);
+					viewer.appendChild(textarea);
+					viewer.appendChild(preview);
+				}).catch(showError);
+		}
+
+		function setClipboard(node, move) {
+			clipboard = { path: node.path, name: node.name, move: move };
+			document.getElementById("clipboardLabel").textContent =
+				(move ? "Cut: " : "Copied: ") + node.name;
+			document.getElementById("pasteButton").disabled = false;
+			setNotice("Choose a folder, then click Paste.", false);
+		}
+
+		function rename(node) {
+			var name = window.prompt("New name:", node.name);
+			if (name === null) return;
+			post("rename", { path: node.path, name: name })
+				.then(function (body) {
+					selectedPath = parentNode(node.path).path;
+					setNotice(body.message, false);
+					return loadTree();
+				}).catch(showError);
+		}
+
+		function remove(node) {
+			if (!window.confirm("Delete " + node.name + "? This cannot be undone.")) return;
+			post("delete", { path: node.path })
+				.then(function (body) {
+					selectedPath = parentNode(node.path).path;
+					setNotice(body.message, false);
+					return loadTree();
+				}).catch(showError);
+		}
+
+		function paste() {
+			if (!clipboard) return;
+			var selected = findNode(root, selectedPath);
+			var destination = selected.directory ? selected.path : parentNode(selected.path).path;
+			post("paste", {
+				source: clipboard.path,
+				destination: destination,
+				move: clipboard.move
+			}).then(function (result) {
+				clipboard = null;
+				document.getElementById("clipboardLabel").textContent = "";
+				document.getElementById("pasteButton").disabled = true;
+				selectedPath = result.path;
+				setNotice("Paste completed.", false);
+				return loadTree();
+			}).catch(showError);
+		}
+
+		function showError(error) {
+			setNotice(error.message || String(error), true);
+		}
+
+		document.getElementById("pasteButton").onclick = paste;
+		document.getElementById("refreshButton").onclick = loadTree;
+		document.getElementById("backButton").onclick = function () {
+			if (!selectedPath) {
+				window.location.href = "/admin/metrics";
+				return;
+			}
+			selectedPath = parentNode(selectedPath).path;
+			renderTree();
+			showSelected();
+		};
+
+		loadTree();
+	}());
+	//]]>
+	</script>
+</body>
+</html>

@@ -77,7 +77,9 @@ hr.small {
 	background-image:url('https://upload.wikimedia.org/wikipedia/commons/1/19/07182012Sesion_campus_redes_sociales047.jpg');
 	/* background-image:url('../img/lc-home-bg3.jpg'); */
 	/*background-image:url('http://www.t5eiitm.org/wp-content/uploads/2013/07/Weather.jpg');*/
-	background-size:contain;	
+	background-size:contain;
+	image-rendering: pixelated;	
+	filter:grayscale();
 	/*background: no-repeat center center;*/
 	
 }
@@ -89,6 +91,7 @@ hr.small {
 	background-repeat: repeat-y;]
 	peat;
 	background-blend-mode: luminosity;
+	filter:grayscale();
 	/* background: no-repeat center center; another option is running chicken nebula*/
 	
 }
@@ -98,6 +101,7 @@ hr.small {
 	background-color:black;
 	background-image:url('https://upload.wikimedia.org/wikipedia/commons/b/b9/LightningRidgeMines.jpg');
 	background-size:auto;	
+	filter:grayscale();
 	
 }
 
@@ -106,6 +110,7 @@ hr.small {
 	background-color:black;
 	background-image:url('https://upload.wikimedia.org/wikipedia/commons/8/89/RedCenter_20050816_037_%28288909451%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original');
 	background-size:contain;	
+	filter:grayscale();
 	
 }
 
@@ -114,6 +119,7 @@ hr.small {
 	background-color:black;
 	background-image:url('https://upload.wikimedia.org/wikipedia/commons/8/89/RedCenter_20050816_037_%28288909451%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original');
 	background-size:cover;	
+	filter:grayscale();
 	
 }
 
@@ -123,7 +129,7 @@ hr.small {
 	/* background-image:url('https://upload.wikimedia.org/wikipedia/commons/1/1c/Skyline_de_Chicago_desde_el_centro%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_09.jpg'); */
 	background-image:url('https://upload.wikimedia.org/wikipedia/commons/f/fb/Mumbai%2C_India%2C_Bombay%2C_Mumbai_skyline_at_sunset.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original');
 	background-size:contain;	
-	
+	filter:grayscale();
 }
 
 @media only screen and (min-width:768px) {
@@ -592,22 +598,31 @@ body {
 	
 .journal-index {
 	min-height: 100%;
-	padding-left: 18px;
+	padding-left: 12px;
 }
-.journal-divider {
+.k0102-content-row > .journal-divider {
 	border-right: 2px dotted #b8b8b8;
 }
 .journal-section-title {
 	background-color: #f2f2f2;
 	border-bottom: 1px solid #777;
-	margin: 18px 0;
+	font-size: 20px;
+	margin: 12px 0;
 	padding: 8px 10px;
 }
 .journal-news {
 	margin-top: 28px;
 }
 .journal-news-title {
+	font-size: 20px;
 	font-weight: 800;
+}
+.journal-index .post-preview > a > .post-title {
+	font-size: 18px;
+}
+.journal-index .post-subtitle {
+	font-size: 15px;
+	font-weight: 300;
 }
 @media (min-width: 768px) {
 	.k0102-content-row {
@@ -616,9 +631,15 @@ body {
 	.k0102-content-row > [class*="col-"] {
 		float: none;
 	}
+	.k0102-content-row > #menubar {
+		padding-right: 6px;
+	}
+	.k0102-content-row > #maintextwrapper {
+		padding-left: 6px;
+	}
 }
 @media (max-width: 767px) {
-	.journal-divider {
+	.k0102-content-row > .journal-divider {
 		border-right: 0;
 	}
 }

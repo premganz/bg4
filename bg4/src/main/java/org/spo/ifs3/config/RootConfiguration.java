@@ -24,7 +24,8 @@ import org.springframework.stereotype.Controller;
 		"org.spo.svc3.trx",
 		"org.spo.svc3.trx.pgs.t01",
 		"org.spo.ifs3.*", 
-		"org.spo.cms3.*"
+		"org.spo.cms3.*",
+		"cms3_ext"
 		},
         excludeFilters = {@ComponentScan.Filter(Controller.class),
                 @ComponentScan.Filter(Configuration.class)})

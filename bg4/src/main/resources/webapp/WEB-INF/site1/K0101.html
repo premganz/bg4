@@ -40,6 +40,9 @@
 <script src="../../../js/cms.js" referrerpolicy="origin"></script>
 <script src="../../../js/sidebar-current.js" referrerpolicy="origin"></script>
 <style type="text/css">
+#maintextwrapper {
+	zoom: 90%;
+}
 .k0101-about {
 	position: relative;
 	max-height: 18em;
@@ -83,6 +86,7 @@
 .k0101-card h3 {
 	background-color: #f2f2f2;
 	border-bottom: 1px solid #777;
+	font-size: 18px;
 	margin: 0 -18px 18px;
 	padding: 8px 10px;
 }
@@ -201,7 +205,7 @@
 				
 				</div>
 				<div id="maintextwrapper" class="journal-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
-					<div id="maintext" class="container1" style="padding-left:10px;">
+					<div id="maintext" class="container1">
 						<button id="mobilemode1" class="btn btn-easy-read" >Show Menu</button>
 						<section>
 							<h2 class="journal-section-title">Welcome</h2>
@@ -269,8 +273,8 @@
 								<a th:href="${link.href}">
 									<h3 class="post-title"
 										th:text="${#strings.isEmpty(link.label) ? link.description : link.label}"></h3>
-									<h4 class="post-subtitle" th:text="${link.description}"></h4>
 								</a>
+								<h4 class="post-subtitle" th:text="${link.description}"></h4>
 								<div th:text="${link.metaInfo}"></div>
 								<div th:text="${link.displayDate}"></div>
 								<hr></hr>

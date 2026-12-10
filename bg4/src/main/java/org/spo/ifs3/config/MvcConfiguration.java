@@ -33,7 +33,8 @@ import org.thymeleaf.templateresolver.ServletContextTemplateResolver;
 		"org.spo.svc3.controller",
 		"org.spo.ifs3.controller",
 		"org.spo.cms3.controller",
-		"org.spo.ifs3.dsl.controller"
+		"org.spo.ifs3.dsl.controller",
+		"cms3_ext"
 		},
         includeFilters = {@ComponentScan.Filter(Controller.class),@ComponentScan.Filter(Configuration.class)})
 
