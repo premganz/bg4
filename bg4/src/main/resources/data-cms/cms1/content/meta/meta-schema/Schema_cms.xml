@@ -17,8 +17,6 @@
   lbl CDATA #REQUIRED
   nl CDATA #REQUIRED>
 
-
-
 <!ELEMENT minor (evidence*,(action)*)>
 <!ATTLIST minor
   xmlns CDATA #FIXED ''
@@ -60,86 +58,77 @@ motivation -> Scepticism, past works inspirations
 exposition -> how scholastic science exists and how postmodernity/modernity is a cancelling out
 adaptation -> real life design recommendations, criticism, collaborations
 campus -> the limitations of formalism, open exploratory activities, campus before concept.
-	
-				  
-			
-
 -->
 <vsn id="root_version_7" nl="Motivation" aka="Leafy Campus Club" path="Web Journal of Reactive Systems Engineering">
-	<major id="About" nl="detailing context free" lbl="About">
-		<minor id="about" lbl="ABOUT HOME" nl="desc. what this is all about" type="liv" >
-			<action type="ess" lbl="Organization" id="organization" nl="">
-				<article type="ess" id="Artificial_Intelligence_to_super_intelligence_justified" lbl="Problem Statement"></article>
-			</action>
-			<action type="ess" lbl="Working with us" id="method" nl="">
+	<major id="about" nl="detailing context free" lbl="About">
+		<minor id="about_the_studio" lbl="About the Studio" nl="desc. what this is all about" type="liv" >
+			<action type="ess" lbl="Collaborations" id="collaborations" nl="">
 				<article type="ess" id="collaborate_as_consultant" nl=""></article>
 				<article type="ess" id="collaborate_as_a_consultee" nl=""></article>
 			</action>
-			<action type="ess" lbl="Who-we-are" id="who-we-are" nl="">
-				<article type="ess" id="Who-are-we" nl=""></article>
+			<action type="ess" lbl="Who-we-are" id="who_we_are" nl="">
+				<article type="ess" id="organization" nl=""></article>
+				<article type="ess" id="organization_philosophy" lbl="Philosophy"></article>
 			</action>
 			<action type="ess" lbl="Write-to-Us" id="contact" nl="">
-				<article type="ess" id="Interaction" nl=""></article>
+				<article type="ess" id="interaction" nl=""></article>
 			</action>
 		</minor>
 	</major>
 
-	<major id="Our Work" nl="work approach" lbl="Our Work">
+	<major id="our_work" nl="work approach" lbl="Our Work">
 		<minor id="work" lbl="Domain" nl="about" type="liv" >
 			<action type="ess" lbl="Domain of Expertise" id="domain_of_expertise" nl="">
-				<article type="ess" id="Computing_Machinery" lbl="Designing Computing Machinery"></article>
+				<article type="ess" id="computing_machinery" lbl="Designing Computing Machinery"></article>
 			</action>
 			<action type="ess" lbl="Flag Ship Project" id="flag_ship_project" nl="">
-				<article type="ess" id="The Y2K25 Project" nl=""></article>
+				<article type="ess" id="the_y2k25_project" nl=""></article>
 			</action>
 			<action type="ess" lbl="Other Activities" id="other_activities" nl="">
-				<article type="ess" id="Other Projects and Interests" nl=""></article>
+				<article type="ess" id="other_activities_and_interests" nl=""></article>
 			</action>
 		</minor>
 	</major>
 
-	<major id="Y2K25" lbl="Y2K25 Program Details" nl="" >
-		<minor id="Y2K25_program" lbl="Y2K25 program" nl="" type="liv" >
+	<major id="y2k25" lbl="Y2K25 Program Details" nl="" >
+		<minor id="y2k25_program" lbl="Genesis and Outline" nl="" type="liv" >
 			<action type="ess" lbl="The Root Problem" id="root_problem" nl="">
-				<article type="ess" id="Artificial_Intelligence_to_super_intelligence_justified" lbl="Problem Statement"></article>
+				<article type="ess" id="artificial_intelligence_to_super_intelligence_justified" lbl="Problem Statement"></article>
 			</action>
-			<action type="ess" lbl="Solution" id="method" nl="">
-				<article type="ess" id="In Principle Solution" nl=""></article>
+			<action type="ess" lbl="Solution Approach" id="method" nl="">
+				<article type="ess" id="in_principle_solution" nl=""></article>
 			</action>
-			<action id="contents" lbl="About-the-Program" nl="" type="liv" >
-				<article type="ess" id="Motivating-Scenarios"></article>
-			</action>	
+			<action id="motivating_scenarios_action" lbl="About-the-Program" nl="" type="liv" >
+				<article type="ess" id="motivating_scenarios"></article>
+			</action>
+		</minor>
+		<minor id="global_controls" lbl="Control Instrumentation" nl="" type="liv" >
+			<action type="ess" lbl="Cybernetic Concepts" id="cybernetics_concepts" nl="">
+				<article type="ess" id="first_order_cybernetics" lbl="First Order Cybernetics"></article>
+			</action>
+			<action type="ess" lbl="Instrumentation Lab" id="instrumentation_labs" nl="">
+				<article type="ess" id="leafycampus_as_an_instrumentation_lab" lbl="Instrumentation Lab"></article>
+			</action>
 		</minor>
 	</major>
 
-	<major id="Issues" lbl="Publications" nl="" >
+	<major id="issues" lbl="Publications" nl="" >
 		<minor id="2022-Nov" lbl="2022-NOV" nl="" type="del" >
-			<action id="IssueContents" lbl="Issue-Contents" nl="" type="del">
-				<article type="ess" id="On-This-Issue"></article>
-				<article type="ess" id="What is Reactive Software Engineering"></article>
-			</action>	
-		
+			<action id="issue_contents" lbl="Issue-Contents" nl="" type="del">
+				<article type="ess" id="on_this_issue"></article>
+				<article type="ess" id="reactive_engineering_vs_interactive"></article>
+			</action>
 		</minor>
-		<minor id="2023-Aug" lbl="2023-AUG" nl=""  type="liv">
+		<minor id="2023-Aug" lbl="2023-AUG" nl="" type="liv">
 			<action id="IssueContents_1" lbl="Issue-Contents" nl="" type="liv" >
 				<article type="ess" id="On-This-Issue"></article>
 				<article type="ess" id="Industry-4-and-AI"></article>
-			</action>	
-		
+			</action>
 		</minor>
-	
 	</major>
-	
-	
-	
 
 	<major id="links" lbl="Perma Links" nl="" >
 		<minor id="Classical_Sciences" lbl="HOME" nl="reviving_classical_sciences" type="liv" >
-		
 		</minor>
 	</major>
-
-	
-	
-	
 </vsn>

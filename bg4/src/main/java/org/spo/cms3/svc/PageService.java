@@ -65,14 +65,21 @@ public class PageService {
 		
 		String path=repoPath+"/content/"+assem.getMajorCode()+"/";
 		if (assem.getMinorCode().equals("")) {
-			path=path+"index.txt";
+			path=path+(assem.getReadableMatter().equals("")
+					? "index.txt" : assem.getReadableMatter());
 			return path;
 		}else {
+			if (assem.getMinorCode().endsWith(".txt")) {
+				return path+assem.getMinorCode();
+			}
 			path=path+assem.getMinorCode()+"/";
 		}
 		if (assem.getActionCode().equals("")) {
-			path=path+"index.txt";
+			path=path+(assem.getReadableMatter().equals("")
+					? "index.txt" : assem.getReadableMatter());
 			return path;
+		}else if (assem.getActionCode().endsWith(".txt")) {
+			return path+assem.getActionCode();
 		}else {
 			path=path+assem.getActionCode()+"/";
 		}
@@ -84,16 +91,33 @@ public class PageService {
 		}
 			return path;
 	}
+
+	private String getReadPath(ActionAssembly assem, String repoPath) {
+		String path = getPath(assem, repoPath);
+		if (new File(path).exists() || assem.getMinorCode() == null
+				|| assem.getMinorCode().isEmpty() || assem.getActionCode() == null
+				|| assem.getActionCode().isEmpty()) {
+			return path;
+		}
+		String fileName = assem.getReadableMatter() == null
+				|| assem.getReadableMatter().isEmpty()
+					? "index.txt" : assem.getReadableMatter();
+		String flattened = repoPath + "/content/" + assem.getMajorCode() + "/"
+				+ assem.getActionCode() + "/" + fileName;
+		return new File(flattened).exists() ? flattened : path;
+	}
 	
 	public String readUpPage(ActionAssembly assem){
 		File f = null;
-		if(!assem.getReadableMatter().contains(".")) {
-			assem.setReadableMatter(assem.getReadableMatter()+".txt");
+		String readableMatter = assem.getReadableMatter();
+		if(readableMatter != null && !readableMatter.isEmpty()
+				&& !readableMatter.contains(".")) {
+			assem.setReadableMatter(readableMatter+".txt");
 		}
 		String repoPath=constants.getRepoPath();
-		String path=getPath(assem,repoPath);
+		String path=getReadPath(assem,repoPath);
 		log.debug("attempting to read page ");
-		logger.error("attempting to read page "+ path);
+		logger.debug("attempting to read page "+ path);
 		f= new File(path);
 		
 		String bufContent = readUpPageUtils(f);
@@ -108,9 +132,9 @@ public class PageService {
 	public String readUpPageMeta(ActionAssembly assem){
 		File f = null;
 		String repoPath=constants.getRepoPath();
-		String path=getPath(assem,repoPath);
+		String path=getReadPath(assem,repoPath);
 		log.debug("attempting to read page ");
-		logger.error("attempting to read page "+ path);
+		logger.debug("attempting to read page "+ path);
 		f= new File(path);
 		String bufContent = readUpPageUtils(f);
 		String contentToReturn = "";
@@ -129,9 +153,9 @@ public class PageService {
 		File f = null;
 		String repoPath=constants.getRepoPath();
 		repoPath=constants.getRepoPath().replaceAll("cms1", "cms-staging");
-		String path=getPath(assem,repoPath);
+		String path=getReadPath(assem,repoPath);
 		log.debug("attempting to read page ");
-		logger.error("attempting to read page "+ path);
+		logger.debug("attempting to read page "+ path);
 		f= new File(path);
 		String bufContent = readUpPageUtils(f);
 		String contentToReturn = "";
@@ -147,9 +171,9 @@ public class PageService {
 		File f = null;
 		String repoPath=constants.getRepoPath();
 		repoPath=constants.getRepoPath().replaceAll("cms1", "cms-staging");
-		String path=getPath(assem,repoPath);
+		String path=getReadPath(assem,repoPath);
 		log.debug("attempting to read page ");
-		logger.error("attempting to read page "+ path);
+		logger.debug("attempting to read page "+ path);
 		f= new File(path);
 		String bufContent = readUpPageUtils(f);
 		String contentToReturn = "";

@@ -176,6 +176,26 @@ public class CMSContentPageController {
 	//CONTENT
 
 	@ResponseBody
+	@RequestMapping(value = "admin/content/{major}/{file}", method = RequestMethod.GET)
+	public String fetchContentFile(Locale locale, Model model, @PathVariable String major,
+			@PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, "", "", file);
+		return svc.readUpPage(assem);
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "admin/content/{major}/{minor}/{file}", method = RequestMethod.GET)
+	public String fetchContentMinorFile(Locale locale, Model model, @PathVariable String major,
+			@PathVariable String minor, @PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, minor, "", file);
+		return svc.readUpPage(assem);
+	}
+
+	@ResponseBody
 	@RequestMapping(value = "admin/content/{major}/{minor}/{action}/{article}", method = RequestMethod.GET)
 	public String fetchContent(Locale locale, Model model, @PathVariable String major, @PathVariable String minor, 
 			@PathVariable String action, @PathVariable String article) {
@@ -194,6 +214,26 @@ public class CMSContentPageController {
 		return svc.readUpPage(assem);
 	}
 	
+	@ResponseBody
+	@RequestMapping(value = "admin/contentmeta/{major}/{file}", method = RequestMethod.GET)
+	public String fetchContentMetaFile(Locale locale, Model model, @PathVariable String major,
+			@PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, "", "", file);
+		return svc.readUpPageMeta(assem);
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "admin/contentmeta/{major}/{minor}/{file}", method = RequestMethod.GET)
+	public String fetchContentMinorMeta(Locale locale, Model model, @PathVariable String major,
+			@PathVariable String minor, @PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, minor, "", file);
+		return svc.readUpPageMeta(assem);
+	}
+
 	@ResponseBody
 	@RequestMapping(value = "admin/contentmeta/{major}/{minor}/{action}/{article}", method = RequestMethod.GET)
 	public String fetchContentMeta(Locale locale, Model model, @PathVariable String major, @PathVariable String minor, 
@@ -214,16 +254,66 @@ public class CMSContentPageController {
 	}
 
 	@ResponseBody
+	@RequestMapping(value = "admin/contentStaging/{major}/{file}", method = RequestMethod.GET)
+	public String fetchContentStagingFile(@PathVariable String major, @PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, "", "", file);
+		return svc.readUpPageStaging(assem);
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "admin/contentStaging/{major}/{minor}/{file}", method = RequestMethod.GET)
+	public String fetchContentStagingMinorFile(@PathVariable String major,
+			@PathVariable String minor, @PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, minor, "", file);
+		return svc.readUpPageStaging(assem);
+	}
+
+	@ResponseBody
 	@RequestMapping(value = "admin/contentStaging/{major}/{minor}/{action}/{article}", method = RequestMethod.GET)
 	public String fetchContentStaging(Locale locale, Model model,  @PathVariable String major, @PathVariable String minor,@PathVariable String action, @PathVariable String article) {
+		if(minor.equals("index.txt")) {
+			minor="";action="";article="";
+		}else if("index.txt".contentEquals(action)) {
+			article="";
+			action="";
+		}
 		ActionAssembly assem = new ActionAssembly();
 		assem.setCodes(major, minor, action, article);
 		return svc.readUpPageStaging(assem);
 	}
 	
 	@ResponseBody
-	@RequestMapping(value = "admin/contentStagingMeta/{topic}/{topic2}/{article}", method = RequestMethod.GET)
+	@RequestMapping(value = "admin/contentStagingMeta/{major}/{file}", method = RequestMethod.GET)
+	public String fetchContentStagingMetaFile(@PathVariable String major, @PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, "", "", file);
+		return svc.readUpPageStagingMeta(assem);
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "admin/contentStagingMeta/{major}/{minor}/{file}", method = RequestMethod.GET)
+	public String fetchContentStagingMinorMeta(@PathVariable String major,
+			@PathVariable String minor, @PathVariable String file) {
+		if (!file.endsWith(".txt")) file = file + ".txt";
+		ActionAssembly assem = new ActionAssembly();
+		assem.setCodes(major, minor, "", file);
+		return svc.readUpPageStagingMeta(assem);
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "admin/contentStagingMeta/{major}/{minor}/{action}/{article}", method = RequestMethod.GET)
 	public String fetchContentStagingMeta(Locale locale, Model model, @PathVariable String major, @PathVariable String minor,@PathVariable String action, @PathVariable String article) {
+		if(minor.equals("index.txt")) {
+			minor="";action="";article="";
+		}else if("index.txt".contentEquals(action)) {
+			article="";
+			action="";
+		}
 		ActionAssembly assem = new ActionAssembly();
 		assem.setCodes(major, minor, action, article);
 		return svc.readUpPageStagingMeta(assem);
@@ -359,27 +449,26 @@ public class CMSContentPageController {
 	}
 	
 	private String getPath(PostContent content) {
-		String path=content.getPath1();
-		if(content.getPath2().contentEquals("index.txt")) {
-			path = path+"/"+content.getPath2();
-			return path;
-		}else if(!content.getPath2().isEmpty()){
-			path=path+"/"+content.getPath2();
+		String path = pathPart(content.getPath1());
+		if (path.isEmpty()) {
+			throw new IllegalArgumentException("Select a CMS section before saving.");
 		}
-		if(content.getPath3().contentEquals("index.txt")) {
-			path = path+"/"+content.getPath3();
-			return path;
-		}else if(!content.getPath3().isEmpty()){
-			path=path+"/"+content.getPath3();
+		String[] parts = { content.getPath2(), content.getPath3(), content.getPath4() };
+		for (String partValue : parts) {
+			String part = pathPart(partValue);
+			if (part.isEmpty()) {
+				break;
+			}
+			path = path + "/" + part;
+			if (part.toLowerCase(java.util.Locale.ENGLISH).endsWith(".txt")) {
+				return path;
+			}
 		}
-		if(content.getPath4().contentEquals("index.txt")) {
-			path = path+"/"+content.getPath4();
-			return path;
-		}else if(!content.getPath4().isEmpty()){
-			path=path+"/"+content.getPath4();
-		}	
-			
-	    return path;
-		
+		throw new IllegalArgumentException("Select a content file before saving.");
+	}
+
+	private String pathPart(String value) {
+		return value == null || value.trim().isEmpty() || "1".equals(value.trim())
+				? "" : value.trim();
 	}
 }

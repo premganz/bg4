@@ -59,6 +59,36 @@ public class Cms3FileManagerController {
 	}
 
 	@ResponseBody
+	@RequestMapping(value = "/make-directory", method = RequestMethod.POST,
+			produces = "application/json")
+	public String makeDirectory(@RequestParam("path") String path) throws IOException {
+		return gson.toJson(new PathResult(fileManager.makeDirectory(path)));
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "/make-file", method = RequestMethod.POST,
+			produces = "application/json")
+	public String makeFile(@RequestParam("path") String path) throws IOException {
+		return gson.toJson(new PathResult(fileManager.makeFile(path)));
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "/head", method = RequestMethod.GET,
+			produces = "application/json")
+	public String head(@RequestParam("path") String path,
+			@RequestParam(value = "lines", defaultValue = "50") int lines)
+			throws IOException {
+		return gson.toJson(new HeadResult(fileManager.head(path, lines)));
+	}
+
+	@ResponseBody
+	@RequestMapping(value = "/size", method = RequestMethod.GET,
+			produces = "application/json")
+	public String size(@RequestParam("path") String path) throws IOException {
+		return gson.toJson(new SizeResult(fileManager.size(path)));
+	}
+
+	@ResponseBody
 	@RequestMapping(value = "/rename", method = RequestMethod.POST,
 			produces = "application/json")
 	public String rename(@RequestParam("path") String path,
@@ -76,12 +106,20 @@ public class Cms3FileManagerController {
 	}
 
 	@ResponseBody
+	@RequestMapping(value = "/backup", method = RequestMethod.POST,
+			produces = "application/json")
+	public String backup() throws IOException {
+		return gson.toJson(new BackupResult(fileManager.backup()));
+	}
+
+	@ResponseBody
 	@RequestMapping(value = "/paste", method = RequestMethod.POST,
 			produces = "application/json")
 	public String paste(@RequestParam("source") String source,
 			@RequestParam("destination") String destination,
-			@RequestParam("move") boolean move) throws IOException {
-		String path = fileManager.paste(source, destination, move);
+			@RequestParam("move") boolean move,
+			@RequestParam(value = "name", required = false) String name) throws IOException {
+		String path = fileManager.paste(source, destination, move, name);
 		return gson.toJson(new PasteResult(path));
 	}
 
@@ -112,10 +150,42 @@ public class Cms3FileManagerController {
 		}
 	}
 
+	public static class PathResult {
+		public final String path;
+
+		public PathResult(String path) {
+			this.path = path;
+		}
+	}
+
+	public static class HeadResult {
+		public final String content;
+
+		public HeadResult(String content) {
+			this.content = content;
+		}
+	}
+
+	public static class SizeResult {
+		public final long bytes;
+
+		public SizeResult(long bytes) {
+			this.bytes = bytes;
+		}
+	}
+
 	public static class PasteResult {
 		public final String path;
 
 		public PasteResult(String path) {
+			this.path = path;
+		}
+	}
+
+	public static class BackupResult {
+		public final String path;
+
+		public BackupResult(String path) {
 			this.path = path;
 		}
 	}

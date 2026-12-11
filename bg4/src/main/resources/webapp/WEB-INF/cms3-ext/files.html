@@ -11,6 +11,31 @@
 		.layout { display: grid; grid-template-columns: 38% 62%; height: 100%; }
 		.panel { overflow: auto; padding: 4px; }
 		.panel + .panel { border-left: 1px solid #aaa; }
+		.right-panel { display: grid; grid-template-rows: minmax(0, 60%) minmax(155px, 40%);
+			overflow: hidden; padding: 0; }
+		.preview-pane { min-height: 0; overflow: auto; padding: 4px; }
+		.terminal-pane { background: #171717; border-top: 1px solid #555; color: #f1f1f1;
+			display: flex; flex-direction: column; min-height: 0; padding: 0; }
+		.terminal-header { align-items: center; background: #282828; border-bottom: 1px solid #444;
+			display: flex; justify-content: space-between; min-height: 27px; padding: 0 7px; }
+		.terminal-header button { color: #eee; }
+		.terminal-shell { cursor: text; display: flex; flex: 1; flex-direction: column; min-height: 0;
+			padding: 7px; }
+		.terminal-output { flex: 1; margin: 0; overflow: auto; white-space: pre-wrap;
+			word-break: break-word; }
+		.terminal-output .error { color: #ff8a80; }
+		.terminal-form { align-items: baseline; display: flex; margin: 0; min-width: 0; }
+		.terminal-prompt { color: #8ae234; white-space: nowrap; }
+		#terminalInput { background: transparent; border: 0; color: #f1f1f1; flex: 1;
+			font: inherit; margin: 0; min-width: 0; outline: 0; padding: 0 0 0 6px; }
+		#terminalInput:disabled { opacity: 1; }
+		.help-panel { background: #fff; border: 1px solid #000; box-shadow: 0 2px 10px #777;
+			max-width: 540px; padding: 12px; position: fixed; right: 16px; top: 16px;
+			width: calc(100% - 32px); z-index: 10; }
+		.help-panel[hidden] { display: none; }
+		.help-panel h2 { margin: 0 28px 8px 0; }
+		.help-panel p { margin: 5px 0; }
+		.help-close { float: right; font-weight: bold; }
 		.toolbar, .preview-toolbar { display: flex; gap: 4px; margin-bottom: 4px; }
 		button { background: none; border: 0; color: #000; cursor: pointer;
 			font: inherit; padding: 1px 3px; }
@@ -28,7 +53,7 @@
 		.icon { display: inline-block; font-size: 11px; width: 16px; }
 		.breadcrumb { border-bottom: 1px solid #ccc; padding: 2px 0 5px; }
 		.viewer { padding-top: 4px; }
-		.viewer textarea, .viewer iframe { border: 1px solid #aaa; min-height: 75vh;
+		.viewer textarea, .viewer iframe { border: 1px solid #aaa; min-height: 38vh;
 			width: 100%; }
 		.viewer textarea { font: 13px monospace; resize: vertical; }
 		.empty { padding: 8px 0; }
@@ -47,18 +72,51 @@
 					title="Back" aria-label="Back">&#8592;</button>
 				<button type="button" id="refreshButton" class="icon-button"
 					title="Refresh" aria-label="Refresh">&#8635;</button>
+				<button type="button" id="backupButton">Backup</button>
 				<button type="button" id="pasteButton" class="icon-button"
-					title="Paste" aria-label="Paste" disabled="disabled">&#8659;</button>
+					title="Paste" aria-label="Paste" disabled="disabled">Paste</button>
+				<label><input type="checkbox" id="hideBakFiles" checked="checked" />
+					Hide .bak files</label>
 				<span id="clipboardLabel"></span>
 			</div>
 			<div id="tree" class="tree"></div>
 		</section>
-		<section class="panel">
-			<div id="breadcrumb" class="breadcrumb">cms1</div>
-			<div id="notice" class="notice"></div>
-			<div id="viewer" class="viewer"></div>
+		<section class="panel right-panel">
+			<div class="preview-pane">
+				<div id="breadcrumb" class="breadcrumb">cms1</div>
+				<div id="notice" class="notice"></div>
+				<div id="viewer" class="viewer"></div>
+			</div>
+			<section class="terminal-pane" aria-label="File command terminal">
+				<div class="terminal-header">
+					<strong>File CLI</strong>
+					<button type="button" id="helpButton">Help</button>
+				</div>
+				<div id="terminalShell" class="terminal-shell">
+					<pre id="terminalOutput" class="terminal-output" aria-live="polite">CMS file shell. Type "help" for available commands.
+</pre>
+					<form id="terminalForm" class="terminal-form" autocomplete="off">
+						<span id="terminalPrompt" class="terminal-prompt">admin@cms:~$</span>
+						<input id="terminalInput" type="text" aria-label="File command"
+							autocapitalize="off" autocomplete="off" spellcheck="false" />
+					</form>
+				</div>
+			</section>
 		</section>
 	</main>
+	<div id="helpPanel" class="help-panel" role="dialog" aria-modal="false"
+		aria-labelledby="helpTitle" hidden="hidden">
+		<button type="button" id="helpCloseButton" class="help-close" aria-label="Close help">X</button>
+		<h2 id="helpTitle">File CLI help</h2>
+		<p>Paths are relative to the current prompt directory. Quote paths containing spaces.</p>
+		<p><strong>cp &lt;source&gt; &lt;destination&gt;</strong>, <strong>mv &lt;source&gt; &lt;destination&gt;</strong></p>
+		<p><strong>mkdir &lt;path&gt;</strong>, <strong>touch &lt;path&gt;</strong>, <strong>rm &lt;path&gt;</strong></p>
+		<p><strong>head -n 50 &lt;path&gt;</strong>, <strong>du -sh &lt;path&gt;</strong>, <strong>size &lt;path&gt;</strong></p>
+		<p><strong>cd [folder]</strong>, <strong>ls [folder]</strong>, <strong>pwd</strong>, <strong>clear</strong></p>
+		<p>Compatibility aliases: makedir, makefile, del, ren.</p>
+		<p>Press Tab to complete commands and paths; press it again to cycle ambiguous matches.</p>
+		<p>Press Enter to agree and execute. Deletes require two confirmations.</p>
+	</div>
 
 	<script>
 	//<![CDATA[
@@ -70,6 +128,12 @@
 		var clipboard = null;
 		var editorPath = null;
 		var collapsedPaths = {};
+		var hideBakFiles = true;
+		var terminalHistory = [];
+		var terminalHistoryIndex = 0;
+		var completionState = null;
+		var shellCommands = ["cd", "clear", "cp", "del", "du", "head", "help", "ls",
+			"makedir", "makefile", "mkdir", "mv", "pwd", "ren", "rm", "rmdir", "size", "touch"];
 
 		function request(url, options) {
 			return fetch(url, options).then(function (response) {
@@ -108,9 +172,13 @@
 			return null;
 		}
 
-		function parentNode(path) {
+		function parentPath(path) {
 			var slash = path.lastIndexOf("/");
-			return findNode(root, slash < 0 ? "" : path.substring(0, slash));
+			return slash < 0 ? "" : path.substring(0, slash);
+		}
+
+		function parentNode(path) {
+			return findNode(root, parentPath(path));
 		}
 
 		function setNotice(message, error) {
@@ -191,7 +259,9 @@
 			if (node.directory && node.children.length && !collapsedPaths[node.path]) {
 				var children = document.createElement("ul");
 				node.children.forEach(function (child) {
-					children.appendChild(renderNode(child));
+					if (isVisible(child)) {
+						children.appendChild(renderNode(child));
+					}
 				});
 				item.appendChild(children);
 			}
@@ -222,6 +292,7 @@
 			if (!node) return;
 			document.getElementById("breadcrumb").textContent = "cms1" +
 				(node.path ? " / " + node.path.replace(/\//g, " / ") : "");
+			updateTerminalPrompt();
 			if (node.directory) {
 				showDirectory(node);
 			}
@@ -241,6 +312,7 @@
 			var table = document.createElement("table");
 			table.className = "file-list";
 			node.children.forEach(function (child) {
+				if (!isVisible(child)) return;
 				var row = document.createElement("tr");
 				var name = document.createElement("td");
 				name.className = "name";
@@ -269,6 +341,11 @@
 				table.appendChild(row);
 			});
 			viewer.appendChild(table);
+		}
+
+		function isVisible(node) {
+			return !hideBakFiles || node.directory
+				|| !node.name.toLowerCase().endsWith(".bak");
 		}
 
 		function showFile(node) {
@@ -316,6 +393,348 @@
 				}).catch(showError);
 		}
 
+		function commandDirectory() {
+			var selected = findNode(root, selectedPath);
+			if (!selected) return "";
+			return selected.directory ? selected.path : parentNode(selected.path).path;
+		}
+
+		function promptDirectory() {
+			var directory = commandDirectory();
+			return directory ? "/" + directory : "~";
+		}
+
+		function updateTerminalPrompt() {
+			document.getElementById("terminalPrompt").textContent =
+				"admin@cms:" + promptDirectory() + "$";
+		}
+
+		function appendTerminal(text, error) {
+			var output = document.getElementById("terminalOutput");
+			var line = document.createElement("span");
+			if (error) line.className = "error";
+			line.textContent = text + "\n";
+			output.appendChild(line);
+			output.scrollTop = output.scrollHeight;
+		}
+
+		function tokenizeCommand(command) {
+			var tokens = [];
+			var token = "";
+			var quote = null;
+			var escaped = false;
+			var active = false;
+			for (var index = 0; index < command.length; index++) {
+				var character = command.charAt(index);
+				if (escaped) {
+					token += character;
+					escaped = false;
+					active = true;
+				}
+				else if (character === "\\") {
+					escaped = true;
+					active = true;
+				}
+				else if (quote) {
+					if (character === quote) quote = null;
+					else token += character;
+					active = true;
+				}
+				else if (character === "\"" || character === "'") {
+					quote = character;
+					active = true;
+				}
+				else if (/\s/.test(character)) {
+					if (active) {
+						tokens.push(token);
+						token = "";
+						active = false;
+					}
+				}
+				else {
+					token += character;
+					active = true;
+				}
+			}
+			if (escaped || quote) throw new Error("Unfinished quote or escape.");
+			if (active) tokens.push(token);
+			return tokens;
+		}
+
+		function resolveCommandPath(value) {
+			value = value || "";
+			var base = commandDirectory();
+			if (value === "~" || value === "~/") return "";
+			if (value.indexOf("~/") === 0) {
+				base = "";
+				value = value.substring(2);
+			}
+			else if (value.charAt(0) === "/") {
+				base = "";
+				value = value.substring(1);
+				if (value === "cms1") return "";
+				if (value.indexOf("cms1/") === 0) value = value.substring(5);
+			}
+			var parts = (base ? base + "/" : "").concat(value).split("/");
+			var result = [];
+			parts.forEach(function (part) {
+				if (!part || part === ".") return;
+				if (part === "..") {
+					if (!result.length) throw new Error("Path is outside the CMS root.");
+					result.pop();
+				}
+				else result.push(part);
+			});
+			return result.join("/");
+		}
+
+		function requireArguments(args, count, usage) {
+			if (args.length !== count) throw new Error("Usage: " + usage);
+		}
+
+		function shellEscape(value) {
+			return String(value).replace(/([\\\s'"$`])/g, "\\$1");
+		}
+
+		function completionToken(input) {
+			var cursor = input.selectionStart;
+			var text = input.value.substring(0, cursor);
+			var start = 0;
+			var quote = null;
+			var escaped = false;
+			for (var index = 0; index < text.length; index++) {
+				var character = text.charAt(index);
+				if (escaped) escaped = false;
+				else if (character === "\\") escaped = true;
+				else if (quote) {
+					if (character === quote) quote = null;
+				}
+				else if (character === "'" || character === '"') {
+					quote = character;
+					start = index + 1;
+				}
+				else if (/\s/.test(character)) start = index + 1;
+			}
+			var before = text.substring(0, start);
+			if (quote && before.charAt(before.length - 1) === quote) {
+				before = before.substring(0, before.length - 1);
+			}
+			var firstToken = !tokenizeCommand(before).length;
+			var raw = text.substring(start);
+			return { start: start, cursor: cursor, value: raw, command: firstToken };
+		}
+
+		function pathCompletionValues(value) {
+			var slash = value.lastIndexOf("/");
+			var typedDirectory = slash >= 0 ? value.substring(0, slash + 1) : "";
+			var prefix = slash >= 0 ? value.substring(slash + 1) : value;
+			var directoryPath = resolveCommandPath(typedDirectory || ".");
+			var directory = findNode(root, directoryPath);
+			if (!directory || !directory.directory) return [];
+			return directory.children.filter(function (child) {
+				return isVisible(child) && child.name.indexOf(prefix) === 0;
+			}).map(function (child) {
+				return typedDirectory + shellEscape(child.name) + (child.directory ? "/" : "");
+			}).sort();
+		}
+
+		function commonCompletionPrefix(matches) {
+			var prefix = matches[0];
+			for (var index = 1; index < matches.length; index++) {
+				var limit = Math.min(prefix.length, matches[index].length);
+				var position = 0;
+				while (position < limit && prefix.charAt(position) === matches[index].charAt(position)) {
+					position++;
+				}
+				prefix = prefix.substring(0, position);
+			}
+			return prefix;
+		}
+
+		function resetCompletionState() {
+			completionState = null;
+		}
+
+		function completeInput(input) {
+			var token = completionToken(input);
+			var matches;
+			var key = input.value.substring(0, token.start) + "\u0000" + token.command;
+			if (completionState && completionState.key === key) {
+				completionState.index = (completionState.index + 1) % completionState.matches.length;
+			}
+			else {
+				matches = token.command ? shellCommands.filter(function (command) {
+					return command.indexOf(token.value) === 0;
+				}) : pathCompletionValues(token.value);
+				if (!matches.length) {
+					appendTerminal("No completion matches.", true);
+					return;
+				}
+				completionState = { key: key, matches: matches, index: -1 };
+				if (matches.length > 1) {
+					appendTerminal(matches.join("  "), false);
+					var commonPrefix = commonCompletionPrefix(matches);
+					if (commonPrefix.length > token.value.length) {
+						input.value = input.value.substring(0, token.start) + commonPrefix +
+							input.value.substring(token.cursor);
+						input.selectionStart = input.selectionEnd = token.start + commonPrefix.length;
+					}
+					return;
+				}
+				completionState.index = 0;
+			}
+			var replacement = completionState.matches[completionState.index];
+			input.value = input.value.substring(0, token.start) + replacement +
+				input.value.substring(token.cursor);
+			input.selectionStart = input.selectionEnd = token.start + replacement.length;
+		}
+
+		function refreshCommand(message) {
+			selectedPath = commandDirectory();
+			if (message) appendTerminal(message, false);
+			return loadTree();
+		}
+
+		function formatBytes(bytes) {
+			if (bytes < 1024) return bytes + " bytes";
+			var units = ["KB", "MB", "GB"];
+			var value = bytes / 1024;
+			var unit = 0;
+			while (value >= 1024 && unit < units.length - 1) {
+				value /= 1024;
+				unit++;
+			}
+			return value.toFixed(value < 10 ? 2 : 1) + " " + units[unit] +
+				" (" + bytes + " bytes)";
+		}
+
+		function confirmDelete(path) {
+			if (!window.confirm("Delete " + path + "? This cannot be undone.")) return false;
+			return window.confirm("Final confirmation: permanently delete " + path + "?");
+		}
+
+		function openHelp(open) {
+			document.getElementById("helpPanel").hidden = !open;
+			if (open) document.getElementById("helpCloseButton").focus();
+			else document.getElementById("terminalInput").focus();
+		}
+
+		function executeCommand(command) {
+			var parts = tokenizeCommand(command);
+			if (!parts.length) return Promise.resolve();
+			var verb = parts[0].toLowerCase();
+			var args = parts.slice(1);
+			var path;
+			var node;
+
+			if (verb === "help" || verb === "?") {
+				requireArguments(args, 0, "help");
+				openHelp(true);
+				appendTerminal("The command reference is open. Press Help to reopen it.", false);
+				return Promise.resolve();
+			}
+			if (verb === "clear") {
+				requireArguments(args, 0, "clear");
+				document.getElementById("terminalOutput").textContent = "";
+				return Promise.resolve();
+			}
+			if (verb === "pwd") {
+				requireArguments(args, 0, "pwd");
+				appendTerminal("/cms1" + (commandDirectory() ? "/" + commandDirectory() : ""), false);
+				return Promise.resolve();
+			}
+			if (verb === "cd") {
+				if (args.length > 1) throw new Error("Usage: cd [folder]");
+				path = args.length ? resolveCommandPath(args[0]) : "";
+				node = findNode(root, path);
+				if (!node || !node.directory) throw new Error("cd: " + (args[0] || "~") +
+					": No such file or directory");
+				selectedPath = path;
+				renderTree();
+				showSelected();
+				return Promise.resolve();
+			}
+			if (verb === "ls") {
+				if (args.length > 1) throw new Error("Usage: ls [folder]");
+				path = args.length ? resolveCommandPath(args[0]) : commandDirectory();
+				node = findNode(root, path);
+				if (!node || !node.directory) throw new Error("Folder does not exist: " + path);
+				var names = [];
+				node.children.forEach(function (child) {
+					if (isVisible(child)) names.push((child.directory ? "[D] " : "[F] ") + child.name);
+				});
+				appendTerminal(names.length ? names.join("  ") : "(empty)", false);
+				return Promise.resolve();
+			}
+			if (verb === "mkdir" || verb === "makedir") {
+				var mkdirOptions = args[0] === "-p" ? args.slice(1) : args;
+				if (mkdirOptions.length !== 1 || (args[0] === "-p" && args.length !== 2)) {
+					throw new Error("Usage: mkdir [-p] <path>");
+				}
+				return post("make-directory", { path: resolveCommandPath(mkdirOptions[0]) })
+					.then(function () { return refreshCommand(""); });
+			}
+			if (verb === "touch" || verb === "makefile") {
+				if (args.length !== 1) throw new Error("Usage: touch <path>");
+				return post("make-file", { path: resolveCommandPath(args[0]) })
+					.then(function () { return refreshCommand(""); });
+			}
+			if (verb === "cp" || verb === "mv") {
+				requireArguments(args, 2, verb + " <source> <destination>");
+				path = resolveCommandPath(args[0]);
+				var destination = resolveCommandPath(args[1]);
+				return post("paste", { source: path, destination: destination, move: verb === "mv" })
+					.then(function () { return refreshCommand(""); });
+			}
+			if (verb === "ren") {
+				requireArguments(args, 2, "ren <path> <new-name>");
+				path = resolveCommandPath(args[0]);
+				return post("rename", { path: path, name: args[1] })
+					.then(function () { return refreshCommand(""); });
+			}
+			if (verb === "rm" || verb === "del" || verb === "rmdir") {
+				var removeArgs = args[0] === "-r" || args[0] === "-rf" ? args.slice(1) : args;
+				if (removeArgs.length !== 1) throw new Error("Usage: " + verb + " [-r] <path>");
+				path = resolveCommandPath(removeArgs[0]);
+				if (!confirmDelete(path)) {
+					appendTerminal("rm: cancelled", false);
+					return Promise.resolve();
+				}
+				return post("delete", { path: path })
+					.then(function () { return refreshCommand(""); });
+			}
+			if (verb === "head") {
+				if (args.length < 1 || args.length > 3) throw new Error("Usage: head [-n 50] <path>");
+				var lineCount = 50;
+				var fileArgument = args[0];
+				if (args[0] === "-n") {
+					lineCount = Number(args[1]);
+					fileArgument = args[2];
+				}
+				else if (args[0].charAt(0) === "-") {
+					lineCount = Number(args[0].substring(1));
+					fileArgument = args[1];
+				}
+				if (!fileArgument || !isFinite(lineCount) || lineCount % 1) {
+					throw new Error("Usage: head -50 <path>");
+				}
+				path = resolveCommandPath(fileArgument);
+				return request("/admin/files/head?path=" + encodeURIComponent(path) +
+					"&lines=" + encodeURIComponent(lineCount)).then(function (result) {
+					appendTerminal(result.content, false);
+				});
+			}
+			if (verb === "size" || verb === "du") {
+				var sizeArgs = args[0] === "-sh" || args[0] === "-s" ? args.slice(1) : args;
+				if (sizeArgs.length !== 1) throw new Error("Usage: " + verb + " <path>");
+				path = resolveCommandPath(sizeArgs[0]);
+				return request("/admin/files/size?path=" + encodeURIComponent(path))
+					.then(function (result) { appendTerminal(formatBytes(result.bytes) + "  " +
+						(path ? "/" + path : "/cms1"), false); });
+			}
+			throw new Error("bash: " + verb + ": command not found");
+		}
+
 		function setClipboard(node, move) {
 			clipboard = { path: node.path, name: node.name, move: move };
 			document.getElementById("clipboardLabel").textContent =
@@ -336,7 +755,7 @@
 		}
 
 		function remove(node) {
-			if (!window.confirm("Delete " + node.name + "? This cannot be undone.")) return;
+			if (!confirmDelete(node.path)) return;
 			post("delete", { path: node.path })
 				.then(function (body) {
 					selectedPath = parentNode(node.path).path;
@@ -349,18 +768,44 @@
 			if (!clipboard) return;
 			var selected = findNode(root, selectedPath);
 			var destination = selected.directory ? selected.path : parentNode(selected.path).path;
-			post("paste", {
+			pasteAs(destination, null);
+		}
+
+		function pasteAs(destination, requestedName) {
+			var values = {
 				source: clipboard.path,
 				destination: destination,
 				move: clipboard.move
-			}).then(function (result) {
+			};
+			if (requestedName !== null) {
+				values.name = requestedName;
+			}
+			post("paste", values).then(function (result) {
 				clipboard = null;
 				document.getElementById("clipboardLabel").textContent = "";
 				document.getElementById("pasteButton").disabled = true;
 				selectedPath = result.path;
 				setNotice("Paste completed.", false);
 				return loadTree();
+			}).catch(function (error) {
+				if (!/already exists/i.test(error.message)) {
+					throw error;
+				}
+				var suggested = suggestedCopyName(clipboard.name);
+				var replacement = window.prompt(
+						error.message + "\nEnter a new name:", suggested);
+				if (replacement !== null) {
+					pasteAs(destination, replacement);
+				}
 			}).catch(showError);
+		}
+
+		function suggestedCopyName(name) {
+			var dot = name.lastIndexOf(".");
+			if (dot > 0) {
+				return name.substring(0, dot) + "-copy" + name.substring(dot);
+			}
+			return name + "-copy";
 		}
 
 		function showError(error) {
@@ -369,6 +814,89 @@
 
 		document.getElementById("pasteButton").onclick = paste;
 		document.getElementById("refreshButton").onclick = loadTree;
+		document.getElementById("terminalShell").onclick = function () {
+			document.getElementById("terminalInput").focus();
+		};
+		document.getElementById("helpButton").onclick = function () { openHelp(true); };
+		document.getElementById("helpCloseButton").onclick = function () { openHelp(false); };
+		document.getElementById("helpPanel").onclick = function (event) {
+			if (event.target === this) openHelp(false);
+		};
+		document.addEventListener("keydown", function (event) {
+			if (event.key === "Escape" && !document.getElementById("helpPanel").hidden) {
+				openHelp(false);
+			}
+		});
+		document.getElementById("terminalInput").oninput = resetCompletionState;
+		document.getElementById("terminalForm").onsubmit = function (event) {
+			event.preventDefault();
+			resetCompletionState();
+			var input = document.getElementById("terminalInput");
+			var command = input.value.trim();
+			if (!command) return;
+			appendTerminal(document.getElementById("terminalPrompt").textContent + " " + command, false);
+			terminalHistory.push(command);
+			terminalHistoryIndex = terminalHistory.length;
+			input.value = "";
+			input.disabled = true;
+			var completed = function () { input.disabled = false; input.focus(); };
+			var operation;
+			try {
+				operation = executeCommand(command);
+			}
+			catch (error) {
+				appendTerminal(error.message || String(error), true);
+				completed();
+				return;
+			}
+			Promise.resolve(operation).then(completed).catch(function (error) {
+				appendTerminal(error.message || String(error), true);
+				completed();
+			});
+		};
+		document.getElementById("terminalInput").onkeydown = function (event) {
+			if (event.key === "Tab") {
+				event.preventDefault();
+				try {
+					completeInput(this);
+				}
+				catch (error) {
+					appendTerminal(error.message || String(error), true);
+				}
+				return;
+			}
+			if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+				resetCompletionState();
+				return;
+			}
+			resetCompletionState();
+			event.preventDefault();
+			if (event.key === "ArrowUp") {
+				terminalHistoryIndex = Math.max(0, terminalHistoryIndex - 1);
+			}
+			else {
+				terminalHistoryIndex = Math.min(terminalHistory.length, terminalHistoryIndex + 1);
+			}
+			this.value = terminalHistoryIndex < terminalHistory.length ?
+				terminalHistory[terminalHistoryIndex] : "";
+		};
+		document.getElementById("backupButton").onclick = function () {
+			var backupButton = document.getElementById("backupButton");
+			backupButton.disabled = true;
+			setNotice("Creating backup...", false);
+			post("backup", {})
+				.then(function (result) {
+					selectedPath = result.path;
+					setNotice("Backup created: " + result.path, false);
+					return loadTree();
+				}).catch(showError)
+				.then(function () { backupButton.disabled = false; });
+		};
+		document.getElementById("hideBakFiles").onchange = function () {
+			hideBakFiles = document.getElementById("hideBakFiles").checked;
+			renderTree();
+			showSelected();
+		};
 		document.getElementById("backButton").onclick = function () {
 			if (!selectedPath) {
 				window.location.href = "/admin/metrics";

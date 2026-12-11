@@ -1,15 +1,20 @@
 package cms3_ext;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.apache.commons.io.FileUtils;
 import org.spo.ifs3.template.web.Constants;
@@ -60,6 +65,62 @@ public class Cms3FileManagerService {
 		FileUtils.write(file, content == null ? "" : content, "UTF-8");
 	}
 
+	public String makeDirectory(String relativePath) throws IOException {
+		File target = resolveNewTarget(relativePath);
+		if (!target.getParentFile().isDirectory()) {
+			throw new IllegalArgumentException("The parent folder does not exist.");
+		}
+		Files.createDirectory(target.toPath());
+		return relative(target);
+	}
+
+	public String makeFile(String relativePath) throws IOException {
+		File target = resolveNewTarget(relativePath);
+		if (!target.getParentFile().isDirectory()) {
+			throw new IllegalArgumentException("The parent folder does not exist.");
+		}
+		Files.createFile(target.toPath());
+		return relative(target);
+	}
+
+	public String head(String relativePath, int lines) throws IOException {
+		if (lines < 1 || lines > 1000) {
+			throw new IllegalArgumentException("Line count must be between 1 and 1000.");
+		}
+		File file = resolve(relativePath);
+		if (!file.isFile() || !isTextFile(file)) {
+			throw new IllegalArgumentException("Head is available only for text files.");
+		}
+		if (file.length() > MAX_TEXT_FILE_SIZE) {
+			throw new IllegalArgumentException("Text previews are limited to 2 MB.");
+		}
+		List<String> allLines = FileUtils.readLines(file, "UTF-8");
+		int count = Math.min(lines, allLines.size());
+		return String.join(System.lineSeparator(), allLines.subList(0, count));
+	}
+
+	public long size(String relativePath) throws IOException {
+		File target = resolve(relativePath);
+		if (target.isFile()) {
+			return target.length();
+		}
+		long total = 0;
+		try (java.util.stream.Stream<Path> paths = Files.walk(target.toPath())) {
+			java.util.Iterator<Path> iterator = paths.iterator();
+			while (iterator.hasNext()) {
+				Path path = iterator.next();
+				if (Files.isSymbolicLink(path)) {
+					throw new IllegalArgumentException(
+							"Folders containing symbolic links cannot be measured.");
+				}
+				if (Files.isRegularFile(path)) {
+					total += Files.size(path);
+				}
+			}
+		}
+		return total;
+	}
+
 	public void rename(String relativePath, String newName) throws IOException {
 		File source = resolve(relativePath);
 		assertNotRoot(source);
@@ -77,16 +138,78 @@ public class Cms3FileManagerService {
 		FileUtils.forceDelete(file);
 	}
 
+	public synchronized String backup() throws IOException {
+		String timestamp = new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date());
+		File target = resolveTarget("cms-backup-" + timestamp + ".zip");
+		if (target.exists()) {
+			target = resolveTarget("cms-backup-" + timestamp + "-"
+					+ System.currentTimeMillis() + ".zip");
+		}
+
+		Path temporary = Files.createTempFile(root.getParentFile().toPath(),
+				".cms-backup-", ".zip");
+		try {
+			try (ZipOutputStream zip = new ZipOutputStream(
+					new FileOutputStream(temporary.toFile()))) {
+				java.util.Iterator<Path> paths =
+						Files.walk(root.toPath()).filter(path -> !path.equals(root.toPath()))
+								.iterator();
+				while (paths.hasNext()) {
+					Path path = paths.next();
+					if (Files.isSymbolicLink(path) || isBackupArchive(path)) {
+						continue;
+					}
+					String name = root.toPath().relativize(path).toString()
+							.replace(File.separatorChar, '/');
+					ZipEntry entry = new ZipEntry(name + (Files.isDirectory(path) ? "/" : ""));
+					zip.putNextEntry(entry);
+					if (Files.isRegularFile(path)) {
+						Files.copy(path, zip);
+					}
+					zip.closeEntry();
+				}
+			}
+			Files.move(temporary, target.toPath());
+			return relative(target);
+		}
+		finally {
+			Files.deleteIfExists(temporary);
+		}
+	}
+
 	public String paste(String sourcePath, String destinationPath, boolean move)
+			throws IOException {
+		return paste(sourcePath, destinationPath, move, null);
+	}
+
+	public String paste(String sourcePath, String destinationPath, boolean move,
+			String requestedName)
 			throws IOException {
 		File source = resolve(sourcePath);
 		assertNotRoot(source);
-		File destinationDirectory = resolve(destinationPath);
-		if (!destinationDirectory.isDirectory()) {
-			throw new IllegalArgumentException("Paste destination must be a folder.");
+		File destination = resolveTarget(destinationPath);
+		File destinationDirectory;
+		String targetName;
+		if (destination.isDirectory()) {
+			destinationDirectory = destination;
+			targetName = requestedName == null || requestedName.trim().isEmpty()
+					? source.getName() : requestedName.trim();
 		}
-
-		File target = resolveTarget(join(destinationPath, source.getName()));
+		else {
+			if (destination.exists()) {
+				throw new IllegalArgumentException("Paste destination already exists and is not a folder.");
+			}
+			if (requestedName != null && !requestedName.trim().isEmpty()) {
+				throw new IllegalArgumentException("A name cannot be supplied with a file destination.");
+			}
+			destinationDirectory = destination.getParentFile();
+			targetName = destination.getName();
+		}
+		if (destinationDirectory == null || !destinationDirectory.isDirectory()) {
+			throw new IllegalArgumentException("Paste destination folder does not exist.");
+		}
+		requireSimpleName(targetName);
+		File target = new File(destinationDirectory, targetName).getCanonicalFile();
 		if (target.exists()) {
 			throw new IllegalArgumentException("A file or folder with that name already exists.");
 		}
@@ -146,6 +269,18 @@ public class Cms3FileManagerService {
 		return resolved;
 	}
 
+	private File resolveNewTarget(String relativePath) throws IOException {
+		if (relativePath == null || relativePath.trim().isEmpty()) {
+			throw new IllegalArgumentException("Enter a file or folder path.");
+		}
+		File target = resolveTarget(relativePath.trim());
+		assertNotRoot(target);
+		if (target.exists()) {
+			throw new IllegalArgumentException("A file or folder with that path already exists.");
+		}
+		return target;
+	}
+
 	private File resolveTarget(String relativePath) throws IOException {
 		String path = relativePath == null ? "" : relativePath.replace('\\', '/');
 		if (path.startsWith("/")) {
@@ -202,6 +337,12 @@ public class Cms3FileManagerService {
 
 	private boolean isWithin(File parent, File child) throws IOException {
 		return child.getCanonicalFile().toPath().startsWith(parent.getCanonicalFile().toPath());
+	}
+
+	private boolean isBackupArchive(Path path) {
+		return path.getParent() != null && path.getParent().equals(root.toPath())
+				&& path.getFileName().toString().startsWith("cms-backup-")
+				&& path.getFileName().toString().endsWith(".zip");
 	}
 
 	private String relative(File file) throws IOException {

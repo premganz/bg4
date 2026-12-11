@@ -1,17 +1,6 @@
-var greet='';
-
-var greet='';
 $(document).ready(function(){
 	$("#showTextArea").hide();
 	$("#mobilemode1").hide();
-});
-$(document).ready(function(){
-	$("#fileselect2").change(function(){
-		var msg= 'Select  '+ $(this).attr('id')+'   '+ $(this).val();
-		$("#myEdit").html(msg);
-		$("#myTextArea").val("new text");
-
-	});
 });
 
 var metadataModel = {
@@ -320,100 +309,79 @@ $(document).ready(function(){
 });
 
 
-$(document).ready(function(){
-	$("#fileselect1").click(function(){
-		$.ajax({
-			url: "/admin/list2/"+$(this).val(),async: false, 
-			dataType: 'json',
-			success: function(data,textStatus){
-				console.log(data);
-				//$("#myTextArea").val(JSONstringify(data));
+function cmsSelectValue(number) {
+	var value = $("#fileselect" + number).val();
+	return value && value !== "1" ? value : "";
+}
 
-				$("#fileName").prop("background-color", "PINK");
-				// $("#fileName").val(JSONstringify(data));
-				//tinyMCE.get('mytextarea').setContent(JSONstringify(data));
-				var len = data.length;
-				$("#fileselect2").empty();
-				var i = 0;            
-				var options='';
-				for (;data[i];) {
-					console.log(data[i]);
-					options += '<option value="' + data[i]+ '">' + data[i]+ '</option>';
-					i++;
-				}
-				$("#fileselect2").html(options);
-				//$('#fileselect2').append(['a','b']);
-			},
+function resetCmsSelect(number, message) {
+	$("#fileselect" + number)
+		.empty()
+		.append($("<option/>", {value: "", text: message}))
+		.prop("disabled", true);
+}
 
-			error:function(exception){alert('Exeption:'+exception);}
-
-		});
-
+function populateCmsSelect(number, values) {
+	var select = $("#fileselect" + number).empty().prop("disabled", false);
+	$("<option/>", {value: "", text: "Choose..."}).appendTo(select);
+	$.each(values, function(_, value){
+		$("<option/>", {value: value, text: value}).appendTo(select);
 	});
-});
+}
 
+function clearCmsDescendants(startNumber) {
+	for (var number = startNumber; number <= 4; number++) {
+		resetCmsSelect(number, number === startNumber ? "Loading..." : "Choose a parent item");
+	}
+}
 
-$(document).ready(function(){
-	$("#fileselect2").click(function(){
-		console.log($("#fileselect2").val());
-		if($("#fileselect2").val()=='index.txt'){
-			return;
+function loadCmsSelect(number, path) {
+	clearCmsDescendants(number);
+	$.ajax({
+		url: "/admin/list" + number + "/" + path.map(encodeURIComponent).join("/"),
+		dataType: "json",
+		cache: false,
+		success: function(values){
+			populateCmsSelect(number, values);
+			$("#fileName").css("background-color", "pink");
+		},
+		error: function(xhr){
+			resetCmsSelect(number, "Unable to load items");
+			console.error("Unable to load CMS path", path, xhr.status);
 		}
-		$.ajax({
-			url: "/admin/list3/"+$("#fileselect1").val()+"/"+$("#fileselect2").val(),
-			async: false, 
-			dataType: 'json',
-			success: function(data,textStatus){
-				var len = data.length;
-				$("#fileselect3").empty();
-				var i = 0;            
-				var options='';
-				for (;data[i];) {
-					console.log(data[i]);
-					options += '<option value="' + data[i]+ '">' + data[i]+ '</option>';
-					i++;
-				}
-				$("#fileselect3").html(options);
-				//$('#fileselect2').append(['a','b']);
-			},
-
-			error:function(exception){alert('Exeption:'+exception);}
-
-		});
-
 	});
-});
+}
 
-$(document).ready(function(){
-	$("#fileselect3").click(function(){
-		console.log($("#fileselect3").val());
-		if($("#fileselect3").val()=='index.txt'){
-			return;
+function initializeCmsSelectors() {
+	clearCmsDescendants(2);
+	$("#fileselect1").on("change", function(){
+		var major = cmsSelectValue(1);
+		clearCmsDescendants(2);
+		if (major) loadCmsSelect(2, [major]);
+	});
+	$("#fileselect2").on("change", function(){
+		var major = cmsSelectValue(1);
+		var minor = cmsSelectValue(2);
+		clearCmsDescendants(3);
+		if (major && minor && !/\.txt$/.test(minor)) loadCmsSelect(3, [major, minor]);
+	});
+	$("#fileselect3").on("change", function(){
+		var major = cmsSelectValue(1);
+		var minor = cmsSelectValue(2);
+		var action = cmsSelectValue(3);
+		clearCmsDescendants(4);
+		if (major && minor && action && !/\.txt$/.test(action)) {
+			loadCmsSelect(4, [major, minor, action]);
 		}
-		$.ajax({
-			url: "/admin/list4/"+$("#fileselect1").val()+"/"+$("#fileselect2").val()+"/"+$("#fileselect3").val(),
-			async: false, 
-			dataType: 'json',
-			success: function(data,textStatus){
-				var len = data.length;
-				$("#fileselect4").empty();
-				var i = 0;            
-				var options='';
-				for (;data[i];) {
-					console.log(data[i]);
-					options += '<option value="' + data[i]+ '">' + data[i]+ '</option>';
-					i++;
-				}
-				$("#fileselect4").html(options);
-				//$('#fileselect2').append(['a','b']);
-			},
-
-			error:function(exception){alert('Exeption:'+exception);}
-
-		});
-
 	});
-});
+	$("#fileselect4").on("change", function(){
+		$("#myEdit").html("Select #fileselect4 " + cmsSelectValue(4));
+	});
+
+	if (cmsSelectValue(1)) $("#fileselect1").trigger("change");
+}
+
+$(document).ready(initializeCmsSelectors);
 
 $(document).ready(function(){
 	$("#fetch1").click(fetchStaged);
@@ -429,14 +397,29 @@ $(document).ready(function(){
 			tinymce.triggerSave();
 		}
 
+		var path;
+		try {
+			path = selectedCmsPath();
+		} catch (exception) {
+			showCmsSelectionError(exception);
+			return;
+		}
 		var button = $(this);
+		var formData = {};
+		$.each($("#form1").serializeArray(), function(_, field){
+			formData[field.name] = field.value;
+		});
+		formData.path1 = path[0] || "";
+		formData.path2 = path[1] || "";
+		formData.path3 = path[2] || "";
+		formData.path4 = path[3] || "";
 		button.prop("disabled", true);
 		$(".postTempStatus").text("Saving...");
 
 		$.ajax({
 			url: "/admin/contentTempSubmit",
 			type: "POST",
-			data: $("#form1").serialize(),
+			data: formData,
 			success: function(message){
 				$(".postTempStatus").text(message);
 			},
@@ -493,67 +476,65 @@ $(document).ready(function(){
 
 });
 
-var fetch=function(){
-	var path1 = $("#fileselect1").val();
-	var path2 = $("#fileselect2").val();
-	var path3 = $("#fileselect3").val();
-	var path4=  $("#fileselect4").val();
-	var url =  "/admin/content/";
-//	if (path2 == '1'){
-//	path2='';
-//	}if(path3 =='1'){
-//	path3='';
-//	}if(path4=='1'){
-//	path4="";
-//	}
-
-
-	$.ajax(
-			{url: "/admin/content/"+path1+"/"+path2+"/"+path3+"/"+path4,async: false, 
-				success: function(result){
-					console.log(result);
-					//tinyMCE.activeEditor.setContent(result);
-					tinyMCE.get('mytextarea').setContent(result);
-					$("#fileName").prop("background-color", "PINK");
-				}
-			});
-
-	$.ajax(
-			{url: "/admin/contentmeta/"+path1+"/"+path2+"/"+path3+"/"+path4,async: false, 
-				success: function(result){
-					console.log(JSONstringify(result));
-					$(".metadataTextarea").val(result);
-					//tinyMCE.activeEditor.setContent(result);
-				}
-			});
+function selectedCmsPath() {
+	var major = cmsSelectValue(1);
+	var minor = cmsSelectValue(2);
+	var action = cmsSelectValue(3);
+	var article = cmsSelectValue(4);
+	if (!major) throw new Error("Choose a CMS section.");
+	if (!minor) throw new Error("Choose an item in the section.");
+	if (/\.txt$/.test(minor)) return [major, minor];
+	if (!action) throw new Error("Choose an item inside " + minor + ".");
+	if (/\.txt$/.test(action)) return [major, minor, action];
+	if (!article) throw new Error("Choose a file inside " + action + ".");
+	return [major, minor, action, article];
 }
 
-
-
-
-
-var fetchStaged=function(){
-
-	$.ajax(
-			{url: "/admin/contentStaging/"+$("#fileselect1").val()+"/"+$("#fileselect2").val()+"/"+$("#fileselect3").val(),async: false, 
-				success: function(result){
-					console.log(result);
-					//tinyMCE.activeEditor.setContent(result);
-					tinyMCE.get('mytextarea').setContent(result);
-					$("#fileName").prop("background-color", "PINK");
-				}
-			});
-	$.ajax(
-			{url: "/admin/contentStagingMeta/"+$("#fileselect1").val()+"/"+$("#fileselect2").val()+"/"+$("#fileselect3").val(),async: false, 
-				success: function(result){
-					console.log(result);
-					var json_text = JSON.stringify(result, null, 2);
-					//tinyMCE.activeEditor.setContent(result);
-					$(".metadataTextarea").val(json_text);
-				}
-			});
-
+function cmsEndpoint(name, path) {
+	return "/admin/" + name + "/" + path.map(encodeURIComponent).join("/");
 }
+
+function showCmsSelectionError(exception) {
+	var message = exception && exception.message ? exception.message : "Select a complete CMS path.";
+	$("#myEdit").text(message);
+	console.warn(message);
+}
+
+function loadCmsPage(contentEndpoint, metaEndpoint) {
+	var path;
+	try {
+		path = selectedCmsPath();
+	} catch (exception) {
+		showCmsSelectionError(exception);
+		return;
+	}
+
+	$.ajax({
+		url: cmsEndpoint(contentEndpoint, path),
+		dataType: "text",
+		cache: false,
+		success: function(result){
+			tinyMCE.get("mytextarea").setContent(result);
+			$("#fileName").css("background-color", "pink");
+		}
+	});
+	$.ajax({
+		url: cmsEndpoint(metaEndpoint, path),
+		dataType: "text",
+		cache: false,
+		success: function(result){
+			$(".metadataTextarea").val(result);
+		}
+	});
+}
+
+var fetch = function(){
+	loadCmsPage("content", "contentmeta");
+};
+
+var fetchStaged = function(){
+	loadCmsPage("contentStaging", "contentStagingMeta");
+};
 //To remove the hyphens in the pages TODO move some regular things to another js file.
 
 $(document).ready(function() {
@@ -563,35 +544,46 @@ $(document).ready(function() {
 	});
 
 
+function selectedCmsFolder() {
+	var major = cmsSelectValue(1);
+	var minor = cmsSelectValue(2);
+	var action = cmsSelectValue(3);
+	if (!major || !minor || !action || minor === "index.txt" || action === "index.txt") {
+		throw new Error("Choose a CMS action folder before creating or deleting a file.");
+	}
+	return [major, minor, action];
+}
+
+function cmsFileEndpoint(action) {
+	var fileName = $("#fileName").val();
+	if (!fileName || !fileName.trim()) throw new Error("Enter a file name.");
+	return cmsEndpoint("content/" + action, selectedCmsFolder().concat(fileName.trim()));
+}
+
 $(document).ready(function(){
 	$("#createfile").click(function(){
-		$.ajax({
-			url:"/admin/content/createFile/"+$("#fileselect1").val()+"/"+$("#fileselect2").val()+"/"+$("#fileselect3").val()+"/"+$("#fileName").val(),
-			success:function(data, textStatus){
-				console.log(data);
-
-			}
-		})
-	})
-
-});
-
-
-
-$(document).ready(function(){
-	$("#deletefile").click(function(){
-		var result = confirm("Want to delete?");
-		if (result) {
-			$.ajax({
-				url:"/admin/content/deleteFile/"+$("#fileselect1").val()+"/"+$("#fileselect2").val()+"/"+$("#fileselect3").val()+"/"+$("#fileName").val(),
-				success:function(data, textStatus){
-					console.log(data);
-
-				}
-			})
+		var url;
+		try {
+			url = cmsFileEndpoint("createFile");
+		} catch (exception) {
+			showCmsSelectionError(exception);
+			return;
 		}
-	})
+		$.ajax({url: url, success: function(data){ console.log(data); }});
+	});
 
+	$("#deletefile").click(function(){
+		var url;
+		try {
+			url = cmsFileEndpoint("deleteFile");
+		} catch (exception) {
+			showCmsSelectionError(exception);
+			return;
+		}
+		if (confirm("Want to delete?")) {
+			$.ajax({url: url, success: function(data){ console.log(data); }});
+		}
+	});
 });
 
 
