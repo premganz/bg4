@@ -1,4 +1,16 @@
 
+:root {
+	--cms-column-primary-zoom: 90%;
+	--cms-column-secondary-zoom: 85%;
+}
+
+.cms-column-primary {
+	zoom: var(--cms-column-primary-zoom);
+}
+
+.cms-column-secondary {
+	zoom: var(--cms-column-secondary-zoom);
+}
 
 #menu{	
 	position: relative;
@@ -129,6 +141,35 @@
 	padding-top: 0px !important;
 	
 }
+
+.k0102-content-row #menu2 .topic-menu-item,
+.k0103-content-row #menu2 .topic-menu-item {
+	margin-top: 7px;
+}
+
+.k0102-content-row #menu2 .topic-menu-item a,
+.k0103-content-row #menu2 .topic-menu-item a {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.35;
+	padding-bottom: 2px;
+	padding-top: 2px;
+}
+
+.k0102-content-row #menu2 .subMenu,
+.k0103-content-row #menu2 .subMenu {
+	border-left: 1px solid rgba(100, 125, 3, .35);
+	margin-left: 18px;
+}
+
+.k0102-content-row #menu2 .tertiary-menu-item a,
+.k0103-content-row #menu2 .tertiary-menu-item a {
+	font-size: 14px;
+	font-weight: 300;
+	line-height: 1.4;
+	padding-left: 12px;
+}
+
 highlight{
 	color: #000000 !important;
 	background-color: #9ffd06;

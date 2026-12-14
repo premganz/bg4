@@ -603,6 +603,10 @@ function JSONstringify(json) {
 $(document).ready(function(){
 	$( "#mobilemode" ).click(function() {  
 		console.log("mobile mode clicked");
+		var mainTextWrapper = $("#maintextwrapper");
+		var mainText = $("#maintext");
+		mainTextWrapper.data("original-class", mainTextWrapper.attr("class"));
+		mainText.data("original-font-size", mainText[0].style.fontSize);
 		$("#mobilemode1").show();
 		$("#menubar").hide();
 		$("#newsCol").hide();
@@ -617,9 +621,9 @@ $(document).ready(function(){
 	$( "#mobilemode1" ).click(function() {  
 		console.log("mobile mode reverted");
 		$("#mobilemode1").hide();
-		$("#maintextwrapper").attr("class","col-lg-7  col-md-8 col-sm-8 col-xs-12");
+		$("#maintextwrapper").attr("class", $("#maintextwrapper").data("original-class"));
 		$("#menubar").show();
-		$("#maintext").css("font-size", "14px");
+		$("#maintext").css("font-size", $("#maintext").data("original-font-size"));
 //		$("#maintextwrapper").css("width","58.8%");
 		
 		});

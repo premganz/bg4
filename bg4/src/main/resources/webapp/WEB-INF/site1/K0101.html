@@ -40,8 +40,12 @@
 <script src="../../../js/cms.js" referrerpolicy="origin"></script>
 <script src="../../../js/sidebar-current.js" referrerpolicy="origin"></script>
 <style type="text/css">
-#maintextwrapper {
+#menubar {
 	zoom: 90%;
+}
+#maintextwrapper,
+.k0101-index-column {
+	zoom: 85%;
 }
 .k0101-about {
 	position: relative;
@@ -130,7 +134,7 @@
 
 		<div class="container-fluid" style="padding-left: 0px">
 			<div class="row k0102-content-row" style="background-color: white;">
-				<div id="menubar" class="col-lg-3  col-md-3 col-sm-4 col-xs-12" >
+				<div id="menubar" class="cms-column-primary col-lg-3  col-md-3 col-sm-4 col-xs-12" >
 				
 				
 					<div id="menu"
@@ -204,7 +208,7 @@
 					
 				
 				</div>
-				<div id="maintextwrapper" class="journal-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
+				<div id="maintextwrapper" class="cms-column-secondary journal-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
 					<div id="maintext" class="container1">
 						<button id="mobilemode1" class="btn btn-easy-read" >Show Menu</button>
 						<section>
@@ -265,7 +269,7 @@
 					</div>
 				</div>
 
-				<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
+				<div class="cms-column-secondary k0101-index-column col-lg-3 col-md-3 col-sm-12 col-xs-12">
 					<section class="journal-index">
 						<h2 class="journal-section-title">Featured Links</h2>
 						<div class="row1" th:each="link : ${hom.pageMeta.linkedItems}">

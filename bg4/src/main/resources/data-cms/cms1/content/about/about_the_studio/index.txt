@@ -1,31 +1,46 @@
-<p><span style="font-size: 18pt;">About the Leafy Campus Studio - briefly</span></p>
+<p><span style="font-size: 18pt;">About the Leafy Campus Studio - as mentioned, we define ourselves over three factors:</span></p>
 <ul>
-<li><span style="font-size: 18pt; color: rgb(126, 140, 141);">The Leafy campus Studio is just an intellectual space</span> for effecting design movements - particularly with regard to the design of computing machines.</li>
-<li>It is embedded in the concerns of the times - which in our times is unmistakably - <span style="font-size: 18pt; color: rgb(126, 140, 141);">AI</span></li>
-<li>We try to <span style="font-size: 18pt; color: rgb(126, 140, 141);">reconcile the awe over AI capabilities and the comfort of the mundane lived experience</span>&nbsp;of the user and the coder.</li>
+<li style="font-style: italic;"><em><span style="font-size: 18pt; color: rgb(126, 140, 141);">The Leafy campus Studio is an intellectual space</span> for effecting design movements - particularly with regard to the design of computing machines.</em></li>
+<li style="font-style: italic;"><em>It is embedded in the concerns of the times - which in our times is unmistakably - <span style="font-size: 18pt; color: rgb(126, 140, 141);">AI</span></em></li>
+<li style="font-style: italic;"><em>We try to <span style="font-size: 18pt; color: rgb(126, 140, 141);">reconcile the awe over AI capabilities and the comfort of the mundane lived experience</span>&nbsp;of the user and the coder.</em></li>
 </ul>
+<p style="text-align: center;"><em><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Anna_university_Ground.jpg/120px-Anna_university_Ground.jpg?utm_source=commons.wikimedia.org&amp;utm_campaign=gallery&amp;utm_content=thumbnail" width="212" height="141"> <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/A_road_in_CEG.JPG/120px-A_road_in_CEG.JPG?utm_source=commons.wikimedia.org&amp;utm_campaign=gallery&amp;utm_content=thumbnail" width="187" height="141"></em></p>
 <p style="text-align: center;">_______________________</p>
+<p style="text-align: center;">&nbsp;</p>
 <p>The Leafy campus Studio is just a space in a given time span considered recognizable and capable of being labelled in the human scale. It has its existence in the 'site' projected in the internet here. The physical address is in Chennai, Tamilnadu and it could be contacted and reached through mail channel shown in the contact page. <span style="font-size: 18pt; color: rgb(126, 140, 141);">It does not stand for any metanarrative in particular - it is more of a studio that embeds itself in the concerns of the times</span> in our area of expertise - engineering and design of code resolution machines. We had been active on and off since 2014 and we have&nbsp; been publishing material as books and blog posts through various channels. The links to published material is provided in our publications tab. The Studio is currently run by a small collective of Software Architects from Chennai. The publications are the author's own work and is forged in this shop. The shop itself is non profit and runs based on contributions by the members for its upkeep.&nbsp;</p>
 <p>For us,<span style="font-size: 18pt;"> t<span style="color: rgb(126, 140, 141);">he flagship project is Y2K25 for now</span>.</span> This is a&nbsp;mission for the times.&nbsp;</p>
 <p>The Project itself is an early recognition of the need of a specialized collective movement to properly integrate and understand AI in our everyday lives. We pay attention and offer our services as a collective to one focussed area where we hope to make the most certain impact. These are IT consulting Firms that in turn consult commercial firms by building IT systems for the conduct of their business. We can be seen as a deep tech studio that provides consulting to the consultants through our members. As said, the studio itself is a humanist endeavour and not for profit.&nbsp;</p>
-<p style="text-align: center;"><span style="font-size: 8pt;">aAAAa</span></p>
-<p>&nbsp;</p>
+<p style="text-align: center;">_______________</p>
+<p><strong>Please find the links on the flagship projects, channels of interaction, points of interaction on the adjacent Panel:</strong></p>
+<ul>
+<li style="line-height: 1.4;">Our work and how&nbsp;<span style="font-size: 18pt;">you can select the channel of collaboration</span>.</li>
+<li style="line-height: 1.4;">It does not make much difference, whether you want to engage with the platform as an external 'consumer' . We think of ourselves as something that can distinguish, but not sharply discriminate between engaging from the inside and from the outside,&nbsp;<span style="font-size: 18pt;">because the platform is more like a collective.</span> This is the ideal model of the platform, that we want to embody and project as well.&nbsp;</li>
+<li style="line-height: 1.4;">The point of contact is available in the panel as well.</li>
+</ul>
 <p>&nbsp;</p>998762342090093189779{
   "photoStrip": [
     {
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Ready_for_2000%2C_Fujitsu_Siemens_SCENIC_Mobile_510_P_300_brochure.svg/500px-Ready_for_2000%2C_Fujitsu_Siemens_SCENIC_Mobile_510_P_300_brochure.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
-      "leadingLines": 1
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Nature_in_Anna_University.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "leadingLines": 10
     }
   ],
   "photoStripSaturation": 40,
   "linkedItems": [
     {
-      "href": "/content/K01/Artificial_Intelligence_to_super_intelligence_justified?event=EV_article",
-      "label": "Take a Look into our Problem Statement",
-      "metaInfo": "",
-      "description": "This shows how Artificial Intelligence is misunderstood and perhaps renaming it as Super Intelligence (in the US official terminology) is a fair move",
+      "href": "/content/K01/collaborations?event=EV_topic",
+      "label": "Collaborate - Pathways",
+      "metaInfo": "Forward Paths",
+      "description": "Collaborate",
       "showIc": true,
-      "date": "2026-12-10"
+      "date": "2026-12-14"
+    },
+    {
+      "href": "/content/K01/artificial_intelligence_to_super_intelligence_justified?event=EV_article",
+      "label": "Foundational Problem",
+      "metaInfo": "",
+      "description": "Our Work and Thought",
+      "showIc": true,
+      "date": "2026-12-14"
     }
   ],
   "newsItems": []

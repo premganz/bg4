@@ -43,7 +43,7 @@ public class K0101 extends AbstractTask {
 		HomePage page = new HomePage();
 		page.setPageTypeCode("CONTENT");
 		ActionAssembly aa = new ActionAssembly();
-		aa.setCodes("about","about_the_studio","","");
+		aa.setCodes("about","","","");
 		String response_content = svc.readUpPage(aa);
 		page.setWelcomeContent(response_content);
 		Menu sideBarMenu = new MenuFactory().homePageMenu();

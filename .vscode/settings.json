@@ -14,5 +14,6 @@
       "onAutoForward": "silent",
       "protocol": "http"
     }
-  }
+  },
+  "java.compile.nullAnalysis.mode": "automatic"
 }

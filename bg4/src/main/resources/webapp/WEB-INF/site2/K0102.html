@@ -61,7 +61,7 @@
 
 		<div class="container-fluid" style="padding-left: 0px">
 			<div class="row k0102-content-row" style="background-color: white;">
-				<div id="menubar" class="col-lg-3  col-md-3 col-sm-4 col-xs-12">
+				<div id="menubar" class="cms-column-primary col-lg-3  col-md-3 col-sm-4 col-xs-12">
 				
 					<div id="menu"
 						style="background: 647d03">
@@ -80,11 +80,11 @@
 										<hr style="margin-bottom: 0px;margin-top: 0px"></hr>
 										</lh>
 										<div th:each="sublink : ${headerLink.subMenuItems}">
-											<li th:id="${sublink.id}"><a th:text="''+${sublink.lbl}" style="cursor: pointer;" 
+											<li class="topic-menu-item" th:id="${sublink.id}"><a th:text="''+${sublink.lbl}" style="cursor: pointer;"
 											th:href="${sublink.id}+'?event=EV_'+${sublink.levelCd}"
 												onclick=""></a></li>
 											<div class="subMenu" th:each="sublink2 : ${sublink.subMenuItems}">
-												<li th:id="${sublink2.id}"><a th:text="''+${sublink2.lbl}" style="cursor: pointer;"
+												<li class="tertiary-menu-item" th:id="${sublink2.id}"><a th:text="''+${sublink2.lbl}" style="cursor: pointer;"
 													th:href="${sublink2.id}+'?event=EV_'+${sublink2.levelCd}" onclick=""></a></li>
 												<!-- <div class="subMenu2" th:each="sublink3 : ${sublink2.subMenuItems}">
 													<li th:id="${sublink3.id}"><a th:text="''+${sublink3.lbl}" style="cursor: pointer;"
@@ -135,7 +135,7 @@
 					
 				
 				</div>
-				<div id="maintextwrapper" class="journal-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
+				<div id="maintextwrapper" class="cms-column-secondary journal-divider col-lg-6 col-md-6 col-sm-8 col-xs-12">
 					<div id="maintext" class="container1" style="border-right-color: yellow;">
 					<button id="mobilemode1" class="btn btn-easy-read" >Show Menu</button>
 						<h2 class="journal-section-title">Cover</h2>
@@ -162,7 +162,7 @@
 					</div>
 				</div>
 
-				<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
+				<div class="cms-column-secondary col-lg-3 col-md-3 col-sm-12 col-xs-12">
 					<section class="journal-index">
 						<h2 class="journal-section-title">Index of Articles</h2>
 						<div class="row1" th:each="link : ${hom.pageMeta.linkedItems}">
