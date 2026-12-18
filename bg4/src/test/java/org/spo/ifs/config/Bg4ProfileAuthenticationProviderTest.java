@@ -20,16 +20,16 @@ public class Bg4ProfileAuthenticationProviderTest {
     }
 
     @Test
-    public void hashesTheConcatenatedUsernameAndPassword() {
-        assertEquals("5be251ca70",
+    public void hashesThePasswordOnly() {
+        assertEquals("9dca666eb5",
                 Bg4ProfileAuthenticationProvider.hashPrefix(
-                        "alicecorrect-horse"));
+                        "correct-horse"));
     }
 
     @Test
     public void acceptsAFullSha256HashLengthForConfiguration() {
         String fullHash =
-                "5be251ca70b814aedc0566c2db3646b8bcca86fd8ea3158e4eaff89b801f9143";
+                "9dca666eb54730714630d1519264a7bf1eeaad00b8f2edc90d3ecbfad928d163";
         assertTrue(fullHash.matches(
                 "(?i)([0-9a-f]{10}|[0-9a-f]{64})"));
     }

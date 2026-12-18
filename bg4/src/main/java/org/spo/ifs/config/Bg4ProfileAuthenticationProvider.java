@@ -5,7 +5,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashSet;
 import java.util.Properties;
+import java.util.Set;
 
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -18,8 +20,9 @@ public class Bg4ProfileAuthenticationProvider implements AuthenticationProvider 
 
     private static final String PROFILE_PROPERTY = "bg4.profile";
     private static final String PROFILE_ENVIRONMENT_VARIABLE = "BG4_PROFILE";
+    private static final String ADMIN_USERNAME = "admin";
 
-    private final Properties passwordHashes;
+    private final Set<String> passwordHashes;
 
     public Bg4ProfileAuthenticationProvider() {
         passwordHashes = loadPasswordHashes(getProfile());
@@ -45,11 +48,10 @@ public class Bg4ProfileAuthenticationProvider implements AuthenticationProvider 
             throws AuthenticationException {
         String username = authentication.getName();
         String password = String.valueOf(authentication.getCredentials());
-        String expectedHash = passwordHashes.getProperty(username);
+        String suppliedHash = hashPrefix(password);
 
-        if (expectedHash == null
-                || !constantTimeEquals(expectedHash.substring(0, 10).toLowerCase(),
-                        hashPrefix(username + password))) {
+        if (!constantTimeEquals(ADMIN_USERNAME, username)
+                || !containsHash(passwordHashes, suppliedHash)) {
             throw new BadCredentialsException("Invalid username or password");
         }
 
@@ -66,7 +68,7 @@ public class Bg4ProfileAuthenticationProvider implements AuthenticationProvider 
                 .isAssignableFrom(authentication);
     }
 
-    private static Properties loadPasswordHashes(String profile) {
+    private static Set<String> loadPasswordHashes(String profile) {
         String resourceName = "/security-" + profile + ".properties";
         Properties properties = new Properties();
 
@@ -83,21 +85,23 @@ public class Bg4ProfileAuthenticationProvider implements AuthenticationProvider 
                     exception);
         }
 
-        for (String username : properties.stringPropertyNames()) {
-            String hash = properties.getProperty(username);
-            if (username.trim().isEmpty()
+        Set<String> hashes = new HashSet<>();
+        for (String key : properties.stringPropertyNames()) {
+            String hash = properties.getProperty(key);
+            if (!key.matches("auth[0-9]+")
                     || hash == null
                     || !hash.matches("(?i)([0-9a-f]{10}|[0-9a-f]{64})")) {
                 throw new IllegalStateException(
-                        "Invalid SHA-256 hash or 10-character prefix for user "
-                                + username + " in " + resourceName);
+                        "Invalid SHA-256 hash or 10-character prefix for "
+                                + key + " in " + resourceName);
             }
+            hashes.add(hash.substring(0, 10).toLowerCase());
         }
-        if (properties.isEmpty()) {
+        if (hashes.isEmpty()) {
             throw new IllegalStateException(
                     "No password hashes configured in " + resourceName);
         }
-        return properties;
+        return hashes;
     }
 
     static String hashPrefix(String input) {
@@ -120,5 +124,14 @@ public class Bg4ProfileAuthenticationProvider implements AuthenticationProvider 
         byte[] expectedBytes = expected.getBytes(StandardCharsets.UTF_8);
         byte[] actualBytes = actual.getBytes(StandardCharsets.UTF_8);
         return MessageDigest.isEqual(expectedBytes, actualBytes);
+    }
+
+    private static boolean containsHash(Set<String> expectedHashes,
+            String suppliedHash) {
+        boolean matched = false;
+        for (String expectedHash : expectedHashes) {
+            matched |= constantTimeEquals(expectedHash, suppliedHash);
+        }
+        return matched;
     }
 }

@@ -144,18 +144,20 @@ java ...
 ```
 
 Staging and production require every request to authenticate against
-`security-staging.properties` or `security-production.properties`. Each file
-maps a username to the full SHA-256 hash of `username + password` or to only
-its first ten hexadecimal characters:
+`security-staging.properties` or `security-production.properties`. The only
+accepted username is `admin`. It is defined in code and not stored in the
+properties files. Each file contains generic `authN` entries whose values are
+the full SHA-256 hash of the password or only its first ten hexadecimal
+characters:
 
 ```sh
-printf '%s' 'usernamePASSWORD' | sha256sum | awk '{print $1}'
+printf '%s' 'PASSWORD' | sha256sum | awk '{print $1}'
 ```
 
 The result must be placed in the selected profile file as:
 
 ```properties
-username=<64-character-sha256-hash>
+auth1=<64-character-sha256-hash>
 ```
 
 Development remains unrestricted. The application accepts either a 10- or
