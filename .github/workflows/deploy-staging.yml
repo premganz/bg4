@@ -42,6 +42,20 @@ jobs:
         working-directory: bg4
         run: mvn -B test
 
+      - name: Verify AWS Actions credentials
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY_SECRET }}
+        run: |
+          test -n "$AWS_ACCESS_KEY_ID" || {
+            echo "Missing Actions repository secret AWS_ACCESS_KEY (Codespace secrets are not shared)." >&2
+            exit 1
+          }
+          test -n "$AWS_SECRET_ACCESS_KEY" || {
+            echo "Missing Actions repository secret AWS_ACCESS_KEY_SECRET (Codespace secrets are not shared)." >&2
+            exit 1
+          }
+
       - name: Deploy staging
         working-directory: bg4
         env:

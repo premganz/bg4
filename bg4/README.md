@@ -163,6 +163,17 @@ Development remains unrestricted. The application accepts either a 10- or
 
 ## Staging and production deployment
 
+GitHub Actions credentials must be configured separately from Codespace
+secrets. In **GitHub repository Settings > Secrets and variables > Actions**,
+create these repository secrets:
+
+- `AWS_ACCESS_KEY`
+- `AWS_ACCESS_KEY_SECRET`
+
+Secrets added under Codespaces are injected only into Codespaces and are not
+available to GitHub Actions. The staging workflow maps the two Actions secrets
+to AWS's standard `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` variables.
+
 Deploy the current project tree to the EC2 instance through AWS SSM:
 
 ```sh
