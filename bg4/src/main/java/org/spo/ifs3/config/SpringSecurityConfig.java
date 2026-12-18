@@ -6,6 +6,7 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.spo.ifs.config.Bg4ProfileAuthenticationProvider;
 
 @Configuration
 @EnableWebSecurity
@@ -14,46 +15,25 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
     @Autowired
     public void configureGlobal(AuthenticationManagerBuilder auth)
             throws Exception {
-        auth
-                .inMemoryAuthentication()
-                    .withUser("c").password("c").roles("ADMIN")
-                        .and()
-                    .withUser("user").password("a").roles("USER");
-
+        if (Bg4ProfileAuthenticationProvider.authenticationRequired()) {
+            auth.authenticationProvider(
+                    new Bg4ProfileAuthenticationProvider());
+        }
     }
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-    	String adminUrl = "admin1";
-    	String protectedFile = "randomFile.txt";
-    	if(!System.getProperty("os.name").startsWith("Windows")){
-    		adminUrl="admin";
-    		protectedFile = "static.txt";
-//    		protectedFile = "**";
-    	}
-
-        http.authorizeRequests()
-                .antMatchers("/login**").permitAll()
-                .antMatchers("/"+adminUrl+ "/**").hasRole("ADMIN")//TODO FIXME revert to admin later
-                .antMatchers("/"+protectedFile).hasRole("ADMIN")
-                .anyRequest().permitAll()
-                .and()
-                .formLogin()
-                // Example portMapper() configuration
-                //.portMapper()
-                    //.http(8082).mapsTo(80)
-                    
-                ;
-
-      
-        
-       // http.formLogin().failureUrl(
-        //        "/login?error").defaultSuccessUrl("/");
-       // http.logout().logoutUrl("logout").logoutSuccessUrl("/login?loggedOut");
-       // http.httpBasic();
-
-        /* You may want to disable CSRF protection, for instance if developing
-         * an API? */
+        if (Bg4ProfileAuthenticationProvider.authenticationRequired()) {
+            http.authorizeRequests()
+                    .anyRequest().authenticated()
+                    .and()
+                    .formLogin().permitAll()
+                    .and()
+                    .logout().permitAll();
+        } else {
+            http.authorizeRequests()
+                    .anyRequest().permitAll();
+        }
         http.csrf().disable();
 
     }

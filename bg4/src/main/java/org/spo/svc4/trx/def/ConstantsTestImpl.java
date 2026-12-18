@@ -2,19 +2,13 @@ package org.spo.svc4.trx.def;
 
 import org.spo.ifs4.template.web.Constants2;
 import org.spo.svc3.config.AppConstants;
+import org.spo.ifs.config.Bg4RuntimeConfiguration;
 import org.springframework.stereotype.Component;
 @Component
 public class ConstantsTestImpl implements Constants2 {
 
 	public String getRepoPath() {
-		if(!System.getProperty("os.name").startsWith("Windows")){
-			AppConstants.cmsDir= System.getProperty("user.dir")
-					+ "/src/main/resources/data-cms/cms2";
-		}else{
-			String homePath = System.getenv("HOMEPATH");
-			AppConstants.cmsDir= "c:"+homePath
-					+ "/git/bg4-2/bg4/src/main/resources/data-cms/cms2";
-		}
+		AppConstants.cmsDir= Bg4RuntimeConfiguration.secondaryCmsPath();
 		return AppConstants.cmsDir;
 	}
 
@@ -36,10 +30,7 @@ public class ConstantsTestImpl implements Constants2 {
 	}
 
 	public int getPortNumber() {
-		if(!System.getProperty("os.name").startsWith("Windows")){
-			return 8090;
-		}	
-		return 8090;
+		return Bg4RuntimeConfiguration.secondaryPort();
 	}
 
 }

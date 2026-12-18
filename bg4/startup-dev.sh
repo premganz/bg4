@@ -15,6 +15,23 @@ cd "$SCRIPT_DIR"
 
 APP_PID=
 DEBUG_PORT="${BG4_DEBUG_PORT:-5005}"
+PROFILE="${BG4_PROFILE:-development}"
+case "$PROFILE" in
+  staging)
+    DEFAULT_PRIMARY_PORT=8189
+    DEFAULT_SECONDARY_PORT=8190
+    ;;
+  development|dev|production)
+    DEFAULT_PRIMARY_PORT=8089
+    DEFAULT_SECONDARY_PORT=8090
+    ;;
+  *)
+    echo "Unsupported BG4_PROFILE: $PROFILE" >&2
+    exit 2
+    ;;
+esac
+PRIMARY_PORT="${BG4_PRIMARY_PORT:-$DEFAULT_PRIMARY_PORT}"
+SECONDARY_PORT="${BG4_SECONDARY_PORT:-$DEFAULT_SECONDARY_PORT}"
 JAVA_DEBUG_ARGS=()
 
 stop_app() {
@@ -45,14 +62,14 @@ wait_for_app() {
       return 1
     fi
 
-    if (exec 3<>/dev/tcp/127.0.0.1/8089) 2>/dev/null \
-        && (exec 3<>/dev/tcp/127.0.0.1/8090) 2>/dev/null; then
+    if (exec 3<>"/dev/tcp/127.0.0.1/${PRIMARY_PORT}") 2>/dev/null \
+        && (exec 3<>"/dev/tcp/127.0.0.1/${SECONDARY_PORT}") 2>/dev/null; then
       return 0
     fi
     sleep 0.5
   done
 
-  echo "Application did not open ports 8089 and 8090." >&2
+  echo "Application did not open ports ${PRIMARY_PORT} and ${SECONDARY_PORT}." >&2
   return 1
 }
 
@@ -66,26 +83,27 @@ publish_web_ports() {
   fi
 
   for _ in {1..20}; do
-    if (exec 3<>/dev/tcp/127.0.0.1/8089) 2>/dev/null \
-        && (exec 3<>/dev/tcp/127.0.0.1/8090) 2>/dev/null; then
-      if gh codespace ports visibility 8089:public 8090:public \
+    if (exec 3<>"/dev/tcp/127.0.0.1/${PRIMARY_PORT}") 2>/dev/null \
+        && (exec 3<>"/dev/tcp/127.0.0.1/${SECONDARY_PORT}") 2>/dev/null; then
+      if gh codespace ports visibility \
+          "${PRIMARY_PORT}:public" "${SECONDARY_PORT}:public" \
           -c "$CODESPACE_NAME" >/dev/null 2>&1; then
         local visibility
         visibility="$(
           gh codespace ports -c "$CODESPACE_NAME" --json sourcePort,visibility \
-            --jq '.[] | select(.sourcePort == 8089 or .sourcePort == 8090) | "\(.sourcePort):\(.visibility)"' \
+            --jq ".[] | select(.sourcePort == ${PRIMARY_PORT} or .sourcePort == ${SECONDARY_PORT}) | \"\\(.sourcePort):\\(.visibility)\"" \
             2>/dev/null
         )"
-        if ! grep -qx '8089:public' <<<"$visibility" \
-            || ! grep -qx '8090:public' <<<"$visibility"; then
+        if ! grep -qx "${PRIMARY_PORT}:public" <<<"$visibility" \
+            || ! grep -qx "${SECONDARY_PORT}:public" <<<"$visibility"; then
           echo "Warning: ports did not retain public visibility; retrying." >&2
           sleep 1
           continue
         fi
-        echo "Ports 8089 and 8090 are public."
+        echo "Ports ${PRIMARY_PORT} and ${SECONDARY_PORT} are public."
         return 0
       fi
-      echo "Warning: could not make ports 8089 and 8090 public; retrying." >&2
+      echo "Warning: could not make ports ${PRIMARY_PORT} and ${SECONDARY_PORT} public; retrying." >&2
     fi
     sleep 1
   done
@@ -117,7 +135,7 @@ if ! publish_web_ports; then
   exit 1
 fi
 
-echo "Development mode is running on ports 8089 and 8090."
+echo "Development mode is running on ports ${PRIMARY_PORT} and ${SECONDARY_PORT}."
 echo "Web resources reload on refresh; Java, Groovy, and POM changes rebuild and restart."
 
 exec 3< <(
