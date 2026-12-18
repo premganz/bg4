@@ -183,7 +183,7 @@ Deploy the current project tree to the EC2 instance through AWS SSM:
 ./deploy-environment.sh production i-0f1df43aaaac5b72c
 ```
 
-Staging uses ports 8189/8190 behind public HTTP port 8080. Production uses
+Staging uses ports 8189/8190 behind public HTTP port 80. Production uses
 8089/8090 behind public HTTP port 80. The application services are named
 `bg4-staging` and `bg4-production`.
 

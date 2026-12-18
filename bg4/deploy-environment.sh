@@ -8,7 +8,7 @@ REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-ap-southeast-1}}"
 
 case "$PROFILE" in
   staging)
-    PUBLIC_PORT=8080
+    PUBLIC_PORT=80
     ;;
   production)
     PUBLIC_PORT=80
@@ -138,6 +138,15 @@ server {
 }
 NGINX
 ln -sf "/etc/nginx/sites-available/bg4-$profile" "/etc/nginx/sites-enabled/bg4-$profile"
+if [[ "$profile" == staging ]]; then
+  rm -f /etc/nginx/sites-enabled/bg4-default \
+    /etc/nginx/sites-enabled/bg4-production \
+    /etc/nginx/sites-enabled/bg4
+else
+  rm -f /etc/nginx/sites-enabled/bg4-default \
+    /etc/nginx/sites-enabled/bg4-staging \
+    /etc/nginx/sites-enabled/bg4
+fi
 systemctl daemon-reload
 systemctl enable "bg4-$profile"
 systemctl restart "bg4-$profile"
@@ -193,8 +202,8 @@ public_ip="$(
     --query 'Reservations[0].Instances[0].PublicIpAddress' \
     --output text
 )"
-if [[ "$PUBLIC_PORT" == 80 ]]; then
-  echo "Production URL: http://$public_ip"
+if [[ "$PROFILE" == staging ]]; then
+  echo "Staging URL: http://$public_ip"
 else
-  echo "Staging/test URL: http://$public_ip:$PUBLIC_PORT"
+  echo "Production URL: http://$public_ip"
 fi

@@ -74,12 +74,22 @@ public class DelegatingController{
 			}else{
 				info = (TrxInfo)session.getAttribute("info");
 				if(info==null) {
-					//means that the session has expired
+					// Security may create the HTTP session before the application does.
+					// Treat missing application state as a first request.
 					info = new TrxInfo(session, modelMap,request);
 					session.setAttribute("info",info);
+					state = new StateInfo(DSLConstants.EventType.REFRESHPAGE,
+							trxId,"","",dataId);
+					info.put(new ScopeVar(Scope.TRX, "stateInfo"),state);
+				} else {
+					info.refreshModelMap(modelMap);
+					state=info.getState();
 				}
-				info.refreshModelMap(modelMap);
-				state=info.getState();
+				if (state == null) {
+					state = new StateInfo(DSLConstants.EventType.REFRESHPAGE,
+							trxId,"","",dataId);
+					info.put(new ScopeVar(Scope.TRX, "stateInfo"),state);
+				}
 
 			}
 
