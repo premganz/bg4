@@ -124,6 +124,56 @@ resource changes are available after refreshing the browser. Java, Groovy, and
 
 The watcher requires Linux `inotifywait`.
 
+Runtime environment selection is controlled with `BG4_PROFILE`. Development is
+the default and has no authentication:
+
+```sh
+BG4_PROFILE=development ./startup-dev.sh
+```
+
+`production` uses ports 8089 and 8090, while `staging` defaults to 8189 and
+8190. Override ports and CMS repository paths when needed:
+
+```sh
+BG4_PROFILE=staging \
+BG4_PRIMARY_PORT=8189 \
+BG4_SECONDARY_PORT=8190 \
+BG4_CMS1_DIR=/srv/bg4/staging/cms1 \
+BG4_CMS2_DIR=/srv/bg4/staging/cms2 \
+java ...
+```
+
+Staging and production require every request to authenticate against
+`security-staging.properties` or `security-production.properties`. Each file
+maps a username to the full SHA-256 hash of `username + password` or to only
+its first ten hexadecimal characters:
+
+```sh
+printf '%s' 'usernamePASSWORD' | sha256sum | awk '{print $1}'
+```
+
+The result must be placed in the selected profile file as:
+
+```properties
+username=<64-character-sha256-hash>
+```
+
+Development remains unrestricted. The application accepts either a 10- or
+64-character value but compares only the first 10 characters.
+
+## Staging and production deployment
+
+Deploy the current project tree to the EC2 instance through AWS SSM:
+
+```sh
+./deploy-environment.sh staging i-0f1df43aaaac5b72c
+./deploy-environment.sh production i-0f1df43aaaac5b72c
+```
+
+Staging uses ports 8189/8190 behind public HTTP port 8080. Production uses
+8089/8090 behind public HTTP port 80. The application services are named
+`bg4-staging` and `bg4-production`.
+
 In GitHub Codespaces, development mode automatically makes ports 8089 and 8090
 public after they become available. VS Code port prompts are silenced for these
 ports. The debug port is not forwarded or published.

@@ -1,0 +1,52 @@
+name: Deploy staging to EC2
+
+on:
+  push:
+    branches:
+      - robotics
+      - robot
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy
+        required: false
+        default: robotics
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bg4-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: bg4/pom.xml
+
+      - name: Test build
+        working-directory: bg4
+        run: mvn -B test
+
+      - name: Deploy staging
+        working-directory: bg4
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY_SECRET }}
+          AWS_DEFAULT_REGION: ap-southeast-1
+          BG4_EC2_INSTANCE_ID: i-0f1df43aaaac5b72c
+        run: ./deploy-environment.sh staging
