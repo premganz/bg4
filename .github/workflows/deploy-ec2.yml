@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - robot
-    paths-ignore:
-      - bg4/deploy.flag
   workflow_dispatch:
 
 concurrency:
@@ -18,6 +16,7 @@ permissions:
 jobs:
   deploy:
     name: Build and update deployment flag
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     environment: production
 
@@ -68,8 +67,18 @@ jobs:
               | cut -c1-20
           )"
 
+          deploy_enabled="$(
+            sed -n 's/^DEPLOY_ENABLED=//p' bg4/deploy.flag | head -n 1
+          )"
+          case "$deploy_enabled" in
+            0|1) ;;
+            *) deploy_enabled=1 ;;
+          esac
+
           {
+            printf 'DEPLOY_ENABLED=%s\n' "$deploy_enabled"
             printf 'DEPLOY_HASH=%s\n' "$deploy_hash"
+            printf 'DEPLOY_REVISION=%s\n' "$GITHUB_SHA"
             printf 'POLL_INTERVAL=%s\n' "$DEPLOY_POLL_INTERVAL"
           } > bg4/deploy.flag
 

@@ -57,23 +57,41 @@ wait_for_app() {
 }
 
 publish_web_ports() {
-  [[ -n "${CODESPACE_NAME:-}" ]] || return 0
+  if [[ -z "${CODESPACE_NAME:-}" ]]; then
+    return 0
+  fi
+  if ! command -v gh >/dev/null 2>&1; then
+    echo "Warning: gh is unavailable; ports 8089 and 8090 cannot be published." >&2
+    return 1
+  fi
 
   for _ in {1..20}; do
     if (exec 3<>/dev/tcp/127.0.0.1/8089) 2>/dev/null \
         && (exec 3<>/dev/tcp/127.0.0.1/8090) 2>/dev/null; then
       if gh codespace ports visibility 8089:public 8090:public \
-          -c "$CODESPACE_NAME" >/dev/null; then
+          -c "$CODESPACE_NAME" >/dev/null 2>&1; then
+        local visibility
+        visibility="$(
+          gh codespace ports -c "$CODESPACE_NAME" --json sourcePort,visibility \
+            --jq '.[] | select(.sourcePort == 8089 or .sourcePort == 8090) | "\(.sourcePort):\(.visibility)"' \
+            2>/dev/null
+        )"
+        if ! grep -qx '8089:public' <<<"$visibility" \
+            || ! grep -qx '8090:public' <<<"$visibility"; then
+          echo "Warning: ports did not retain public visibility; retrying." >&2
+          sleep 1
+          continue
+        fi
         echo "Ports 8089 and 8090 are public."
-      else
-        echo "Warning: could not make ports 8089 and 8090 public." >&2
+        return 0
       fi
-      return
+      echo "Warning: could not make ports 8089 and 8090 public; retrying." >&2
     fi
     sleep 1
   done
 
-  echo "Warning: application ports did not become ready; port visibility was not changed." >&2
+  echo "Error: application ports could not be published." >&2
+  return 1
 }
 
 cleanup() {
@@ -95,7 +113,9 @@ start_app
 if ! wait_for_app; then
   exit 1
 fi
-publish_web_ports
+if ! publish_web_ports; then
+  exit 1
+fi
 
 echo "Development mode is running on ports 8089 and 8090."
 echo "Web resources reload on refresh; Java, Groovy, and POM changes rebuild and restart."
@@ -116,6 +136,9 @@ while read -r _ _ _ <&3; do
   if mvn package -DskipTests; then
     start_app
     if ! wait_for_app; then
+      exit 1
+    fi
+    if ! publish_web_ports; then
       exit 1
     fi
     if "$DEBUG"; then

@@ -1,19 +1,24 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-flag_url=https://raw.githubusercontent.com/premganz/bg4/robot/bg4/deploy.flag
+set -u
 
-if [ -f /home/ubuntu/leafycampus/.deploy.env ]; then
-  . /home/ubuntu/leafycampus/.deploy.env
-  export secret
-fi
+deploy_root="${DEPLOY_ROOT:-/home/ubuntu/leafycampus}"
+flag_url="${DEPLOY_FLAG_URL:-https://raw.githubusercontent.com/premganz/bg4/robot/bg4/deploy.flag}"
+deploy_script="$deploy_root/deploy_script.sh"
 
 while true; do
-  /home/ubuntu/leafycampus/deploy_script.sh
-  interval=$(curl -fsSL "$flag_url" |
-    sed -n 's/^POLL_INTERVAL=//p')
+  if ! "$deploy_script"; then
+    echo "Deployment check failed at $(date -Is)." >&2
+  fi
+
+  interval="$(
+    curl -fsSL "$flag_url" 2>/dev/null |
+      sed -n 's/^POLL_INTERVAL=//p' |
+      head -n 1
+  )"
   case "$interval" in
     ''|*[!0-9]*) interval=600 ;;
   esac
-  [ "$interval" -ge 60 ] || interval=600
+  (( interval >= 60 )) || interval=600
   sleep "$interval"
 done

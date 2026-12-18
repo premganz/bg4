@@ -41,14 +41,20 @@ After the Maven build succeeds, the workflow updates `bg4/deploy.flag` as a
 property file:
 
 ```properties
+DEPLOY_ENABLED=1
 DEPLOY_HASH=<20-character hash>
+DEPLOY_REVISION=<git commit revision>
 POLL_INTERVAL=600
 ```
 
-`DEPLOY_HASH` is the first 20 characters of SHA-256 over the deployment secret
-and the current hour in the `Asia/Calcutta` timezone. `POLL_INTERVAL` controls
-the EC2 polling delay in seconds. Commits that change only `deploy.flag` are
-ignored by the workflow to prevent a trigger loop.
+`DEPLOY_ENABLED=1` permits deployment; change it to `0` to pause automatic
+deployments. `DEPLOY_HASH` is the first 20 characters of SHA-256 over the deployment secret
+and the current hour in the `Asia/Calcutta` timezone. `DEPLOY_REVISION` uniquely
+identifies the triggering commit, so multiple pushes in one hour each deploy.
+`POLL_INTERVAL` controls
+the EC2 polling delay in seconds. Changes to `deploy.flag` also run the
+workflow, so toggling `DEPLOY_ENABLED` takes effect immediately. The workflow
+does not create another commit when the generated flag is unchanged.
 
 Add a repository or `production` environment secret named `DEPLOY_SECRET`. It
 must have exactly the same value as the lower-case `secret` environment variable
@@ -68,6 +74,11 @@ printf 'secret=%q\n' 'replace-with-deploy-secret' > .deploy.env
 chmod 600 .deploy.env
 ```
 
+Copy the updated `deploy_script.sh` and `deploy_poll.sh` from the repository to
+that directory once during initial setup, then restart `deploy_poll.sh`.
+After that, successful deployments automatically refresh these scripts from
+the downloaded revision.
+
 Run the poller manually with the following command. It checks every 10 minutes
 by default:
 
@@ -80,6 +91,12 @@ when the flag is valid for the current `Asia/Calcutta` hour. The last processed
 flag is stored in `/home/ubuntu/leafycampus/last-deploy.flag`, so one flag is
 not deployed repeatedly during polling. After each check, the poller reads
 `POLL_INTERVAL` from the same `deploy.flag` file.
+
+Successful deployments replace the EC2 copies of `deploy_script.sh` and
+`deploy_poll.sh` with the versions from the downloaded revision. Changes to
+the poller take effect on the next restart. Built revisions remain under
+`/home/ubuntu/leafycampus/releases`, and `bg4.pid` ensures only that
+application process is stopped.
 
 Each deployment uses the CMS tree downloaded at
 `bg4-robot/bg4/src/main/resources/data-cms`. The deployment script does not run
